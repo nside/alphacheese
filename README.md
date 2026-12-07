@@ -1,8 +1,26 @@
 # AlphaCheese (`curdl`)
 
-**AlphaCheese** is a mechanistic, food-safe virtual screening engine for cheese fermentation and aroma discovery. It combines a declarative, unit-checked S-expression recipe language (`curdl`), a 1D spatial dynamic Flux Balance Analysis (dFBA) simulator backed by `HiGHS`, secondary volatile kinetics, and Principal Odor Map (`OpenPOM`) olfactory scoring.
+> *Every great cheese is an accident that survived winter. AlphaCheese asks what waits in the dark between them.*
 
-Its purpose is practical: compress a large combinatorial space of cross-kingdom GRAS/QPS and traditional dairy cultures, substrates, and aging schedules down to safe, ecologically viable candidate recipes worth testing in real wet-lab pilot batches.
+### Eight Thousand Years of Happy Accidents
+
+Cheese was never invented on a whiteboard. It was stumbled upon in damp stone, salt air, and desperation — milk coaxed into outlasting the season by whatever wild life happened to drift off the cave walls:
+
+- **Roquefort** was born in the breathing limestone fissures of Combalou, where spores of *Penicillium roqueforti* rode cold drafts off loaves of rye bread into fractured sheep's-milk curds.
+- **Emmental and Gruyère** were born of altitude and winter — summer pasture pressed into eighty-kilogram drums so thick that *Propionibacterium freudenreichii* had nowhere to send its $CO_2$ but inward, carving slow pockets of nutty, sweet gas in the dark.
+- **Munster and Époisses** were born in monastery cellars where monks bathed rinds in brine and marc de Bourgogne to ward off wild fuzz — unknowingly building the salty, alkaline shore where *Debaryomyces hansenii* eats away the lactic acid and wakes *Brevibacterium linens* into sunset-orange bloom.
+- **Camembert and Brie** were born to Normandy fog, where cool, wet cellars favored *Geotrichum candidum* and the velvet frost of domesticated *Penicillium camemberti*.
+
+Across eight millennia, human cheesemaking mapped only a handful of bright islands in a vast, dark ocean of possible fermentations. The ocean went uncharted for a simple reason: **every voyage takes months**, and blind crossings end badly — a stalled acid drop invites pathogens, mismatched microbes starve each other in silence, or a runaway rind tips from savory into blinding ammonia.
+
+### Sailing the Empty Space Between Islands
+
+**AlphaCheese** replaces blind centuries of drift with a compass, a fast simulator, and a small kitchen bench:
+
+1. **Write a cheese like a score (`curdl`):** Describe living consortia, exact wheel geometries (`wheel`, `log`, `brick`, `pyramid`, `sphere`), curds, and cellar seasons in a declarative, unit-checked S-expression language with non-negotiable safety rails.
+2. **Compress sixty days of cellar time into three and a half seconds:** A 1D rind-to-core spatial dynamic FBA engine (`HiGHS`) tracks cross-kingdom metabolism, pH/salt/$O_2$/moisture gradients, and volatile chemistry at **`~9,500` aged cheeses per hour** on a 16-core laptop — culling dead ecosystems and ammonia traps before a drop of milk is warmed.
+3. **Chart the Goldilocks horizon of human smell (`OpenPOM`):** Rather than echoing Cheddar or wandering into inedible strangeness, a Pareto ranker searches the bright waters *between* known families — surfacing viable, food-safe hybrids like an *Alpine-Bloomy Wheel*, a *Cider-Washed NSLAB Brick*, or a *Blue-Smear Drum*.
+4. **Return to real milk:** Every shortlisted cheese compiles into a **3 L pilot batch card** (or 50 g split-curd micro-puck trial) mapped to real purchasable cultures, complete with predicted pH checkpoints so real tastings and spear-probe logs tune the next voyage.
 
 ---
 
@@ -49,28 +67,28 @@ uv run ruff check .
 (use "stdlib/substrates.curdl")
 (use "stdlib/caves.curdl")
 
-(recipe washed-alpine-01
+(recipe washed-alpine-wheel
   :version "0.1"
   :seed 42
-  :display-name "Washed-Alpine Experimental Consortium"
-  (geometry plug-1d :half-thickness 20mm :shells 10 :surface-dz 0.25mm)
+  :display-name "Washed-Alpine Hybrid Wheel"
+  (geometry wheel :diameter 110mm :height 42mm)
   curd-semi-soft
   (consortium
     (strain lactococcus-lactis-inf517              :at :paste   :init 0.05g-dw/L)
-    (strain propionibacterium-freudenreichii-tango :at :paste   :init 0.02g-dw/L)
-    (strain debaryomyces-hansenii-lu2021           :at :surface :init 0.03g-dw/L)
+    (strain propionibacterium-freudenreichii-tango :at :paste   :init 0.03g-dw/L)
+    (strain debaryomyces-hansenii-lu2021           :at :surface :init 0.025g-dw/L)
     (strain brevibacterium-linens-smq1335          :at :surface :init 0.015g-dw/L))
   (schedule
-    (stage acidification :for 24h :temp 30C :rh 90%)
-    (stage brining       :for 12h :temp 14C :rh 92% :brine 8.2%)
-    (stage warm-room     :for 21d :temp (ramp 14C 22C :over 3d) :rh 88%)
-    (stage rind-aging    :for 38d :temp 13C :rh 94% :wash (every 4d (brine 5%))))
+    (stage acidification :for 24h :temp 32C :rh 90%)
+    (stage brining       :for 8h  :temp 13C :rh 92% :brine 6.0%)
+    (stage warm-room     :for 14d :temp (ramp 14C 22C :over 3d) :rh 88%)
+    (stage smear-cellar  :for 26d :temp 13C :rh 94% :wash (every 4d (brine 4%))))
   guards-standard)
 
 (sweep washed-alpine-grid
-  :base washed-alpine-01
-  :axes ((:schedule.rind-aging.temp [12C 14C])
-         (:schedule.rind-aging.rh   [90% 94%])))
+  :base washed-alpine-wheel
+  :axes ((:schedule.smear-cellar.temp [12C 14C])
+         (:schedule.smear-cellar.rh   [90% 94%])))
 ```
 
 ### CLI Commands
@@ -158,4 +176,4 @@ Measured on a 16-core Apple Silicon Mac (`uv run pytest` — **96/96 passing**, 
 - **Three-Tier Culture Allowlist:** Only curated strains in `stdlib/cultures.curdl` (`QPS_RECOMMENDED`, `TRADITIONAL_DAIRY`, or domesticated mycotoxin-free `FILAMENTOUS_FUNGI_STRAIN_CURATED`) are accepted by default. Because standard bacterial GEMs do not encode `hdcA`/`tyrDC`, biogenic-amine risk is gated via strain allowlist curation paired with `ph_at_24h <= 5.30` and pH-speciated headspace `NH3` guards.
 - **Honest V0 Boundaries:** Layer A macro-fermentation, pH/salt/$O_2$ gradients, and microbial succession are mechanistic; Layer B secondary VOC rates are semi-empirical (endpoint-calibrated to published SIDA targets) and rheology/texture (e.g., melt or curd squeak elasticity) is out of scope for V0. Treat V0 outputs as a high-signal shortlist for **manual wet-lab pilot batches**, not a replacement for food-safety testing and tasting.
 
-See [docs/SPEC.md](docs/SPEC.md) for the mathematical specification and [ROADMAP.md](ROADMAP.md) for upcoming milestones (cross-kingdom discovery sweeps, Pareto novelty ranking, and wet-lab calibration).
+See [docs/SPEC.md](docs/SPEC.md) for the mathematical specification and [ROADMAP.md](ROADMAP.md) for Milestone 3 (longitudinal calibration against `mi_cheese` / TANGO HPLC + wet-lab batch-log ingestion).
