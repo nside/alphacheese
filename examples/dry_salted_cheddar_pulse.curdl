@@ -1,0 +1,28 @@
+;; Dry-Salted Cheddar Pulse Sweep Example (V0.1)
+;; Demonstrates :nacl dry-salting on substrate, pulse brine & temperature curves,
+;; mM brine concentration, guards-strict (ph_at_24h <= 5.15), and a 2x2 Cartesian sweep.
+
+(use "stdlib/cultures.curdl")
+(use "stdlib/caves.curdl")
+
+(recipe dry-salted-cheddar-base
+  :version "0.1"
+  :seed 42
+  :expected-family "gouda_cheddar"
+  :display-name "Dry-Salted Cheddar with Brine & Temperature Pulse"
+  (geometry plug-1d :half-thickness 28mm :shells 10 :surface-dz 0.25mm)
+  (substrate :lactose 38mM :citrate 9mM :moisture 0.42 :fat 0.33 :nacl 1.0%)
+  (consortium
+    (strain lactococcus-lactis-inf517          :at :paste :init 0.08g-dw/L)
+    (strain lactiplantibacillus-plantarum-tango :at :paste :init 0.02g-dw/L))
+  (schedule
+    (stage acidification :for 24h    :temp 30C :rh 88% :max-dt 0.5h)
+    (stage brine-rinse   :for 6h     :temp 13C :rh 86% :brine (pulse 0mM 600mM :at 1h :for 4h) :max-dt 1h)
+    (stage aging         :for 58.75d :temp (pulse 12C 16C :at 14d :for 2d) :rh 85% :max-dt 6h))
+  guards-strict)
+
+(sweep dry-salted-cheddar-pulse-grid
+  :base dry-salted-cheddar-base
+  :axes ((:substrate.nacl [0.5% 1.0%])
+         (:schedule.aging.temp [(pulse 11C 15C :at 14d :for 2d)
+                                (pulse 13C 17C :at 14d :for 2d)])))

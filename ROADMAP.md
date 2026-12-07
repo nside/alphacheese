@@ -19,21 +19,21 @@ A practical, staged roadmap from pure-software screening to wet-lab pilot cheese
 
 ---
 
-## Milestone 1 — Declarative Rust `curdl` Compiler & CLI (Next)
+## Milestone 1 — Declarative `curdl` Compiler, `stdlib/` & Reproducible Ingest (Complete, All-Python V0)
 
-- [ ] Scaffold Rust workspace (`crates/curdl`, `crates/curdl-schema`)
-- [ ] Hand-written S-expression lexer & span-aware parser (`(...)`, `[...]`, `:keywords`, attached SI unit literals like `20mm`, `14C`, `94%`, `0.05g-dw/L`, `35ppm`)
-- [ ] Dimensional unit checker & deterministic SI normalizer (with exact file/line/col/span diagnostics)
-- [ ] Pure, total declarative evaluator (`def`, `recipe`, `geometry`, `substrate`, `consortium`, `schedule`, time curves `ramp`/`pulse`/`every`, `guards`, Cartesian `sweep` with dotted path axes)
-- [ ] `registry/gras_allowlist.toml` SHA-256 verification + mandatory food-safety guard enforcement
-- [ ] Ship `curdl check` and `curdl lock` emitting canonical SHA-256 `manifest.json` consumable directly by `alphacheese` Python runner
-- [ ] Add reference recipes & sweeps in `examples/` + deterministic provenance tests
+- [x] Harden ingest reproducibility (immutable commit SHAs, auto-fetch `data/raw/ref/` for `--rebuild-registries`, compile all 14/14 strains by default, optional `ALPHACHEESE_ASSET_MIRROR`)
+- [x] Write `stdlib/` first-class `curdl` modules (`cultures.curdl`, `substrates.curdl`, `caves.curdl`, `classics.curdl`)
+- [x] Hand-written S-expression lexer & span-aware parser (`(...)`, `[...]`, `:keywords`, attached SI unit literals like `20mm`, `14C`, `94%`, `0.05g-dw/L`, `35ppm`) in `py/alphacheese_py/curdl/`
+- [x] Dimensional unit checker & deterministic SI normalizer (with exact file/line/col/span diagnostics, `%` and `mM` brine support, optional dry-salting `:nacl`)
+- [x] Pure, total declarative evaluator (`use`, `def`, `culture`, `recipe`, `geometry`, `substrate`, `consortium`, `schedule`, time curves `ramp`/`pulse`/`every`, `guards`, Cartesian `sweep` with dotted path axes, static recursion/cycle rejection)
+- [x] Trusted `stdlib/cultures.curdl` allowlist enforcement + mandatory food-safety guard validation
+- [x] Ship `curdl check`, `curdl lock`, `curdl run`, and `curdl sweep` emitting canonical SHA-256 `manifest.json` directly executed by our 1D `highspy` simulator
+- [x] Add `examples/` sweeps (including Quebec poutine curds) & verify all 5 classic cheeses from `stdlib/classics.curdl` end-to-end (`75/75` pytest, `0` ruff errors)
 
 ---
 
-## Milestone 2 — Cross-Kingdom Discovery Sweep & Wet-Lab Shortlist
+## Milestone 2 — Cross-Kingdom Discovery Sweep & Wet-Lab Shortlist (Next)
 
-- [ ] Wire `alphacheese run-manifest <manifest.json>` and `alphacheese sweep <sweep_dir>` (16-core `ProcessPoolExecutor` using locked `curdl` manifests)
 - [ ] Add purchasable starter culture mapping (`registry/commercial_cultures.toml` mapping allowlisted GEMs -> real vendor starter SKUs & inoculation notes)
 - [ ] Build Pareto novelty & desirability ranker (`py/alphacheese_py/rank/`):
   - Goldilocks novelty distance (between known cheese families, not bizarre non-cheese space)
@@ -54,6 +54,6 @@ A practical, staged roadmap from pure-software screening to wet-lab pilot cheese
 
 ## Optional / Deferred (V0.2+)
 
-- [ ] **Rust `dfba-sim` port (`highs` v2.4.0):** Only needed if sweep sizes exceed Python `highspy`'s ~9,500 60-day trajectories/hour throughput on 16 cores.
+- [ ] **Optional Rust port (`curdl` / `dfba-sim` with `highs` v2.4.0):** Keep the exact same `.curdl` grammar and `manifest.json` contract so porting either the compiler or simulator to Rust is straightforward if sweeps ever exceed Python `highspy`'s ~9,500 60-day trajectories/hour throughput on 16 cores.
 - [ ] **Higher-order `curdl` combinators:** `fn`, `map`, `let`, `merge`, `linspace` with static recursion rejection.
 - [ ] **Upgraded Olfaction & Roster:** Local Apple-Silicon PyTorch Geometric `pom-mix` mixture model; AGORA2 models (*L. helveticus*, *L. mesenteroides*); *Aspergillus oryzae* `iWV1314` MNX exchange mapping; 2D axisymmetric wheel geometry.

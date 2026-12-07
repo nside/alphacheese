@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from alphacheese_py.sim.kinetics import StrainKinetics
+
 
 @dataclass(frozen=True)
 class GeometrySpec:
@@ -30,6 +32,9 @@ class StageSpec:
         False  # if True (pierced Blue cheese), O2 diffuses into internal veins
     )
     max_dt_h: float = 4.0
+    temp_curve: dict | None = None
+    rh_curve: dict | None = None
+    brine_curve: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -38,6 +43,8 @@ class GuardSpec:
     max_headspace_nh3_ppmv: float = 35.0
     min_aw: float = 0.80
     max_aw: float = 0.999
+    require_no_negative_mass: bool = True
+    require_allowlist: bool = True
 
 
 @dataclass(frozen=True)
@@ -53,6 +60,246 @@ class RecipeSpec:
     init_moisture: float = 0.48
     fat_fraction: float = 0.30
     guards: GuardSpec = field(default_factory=GuardSpec)
+    init_nacl_mM: float = 20.0
+    kinetics_overrides: dict[str, StrainKinetics] | None = None
+
+
+def _eval_scalar_curve(curve: dict, tau_h: float, stage_duration_h: float) -> float:
+    kind = curve["kind"]
+    if kind == "const":
+        return float(curve["value"])
+    if kind == "ramp":
+        start = float(curve["start"])
+        end = float(curve["end"])
+        over_h = float(curve["over_h"])
+        eff_dur = min(over_h, stage_duration_h)
+        if eff_dur <= 0.0 or tau_h >= eff_dur:
+            return end
+        if tau_h <= 0.0:
+            return start
+        frac = tau_h / eff_dur
+        return start + frac * (end - start)
+    if kind == "pulse":
+        base = float(curve["base"])
+        peak = float(curve["peak"])
+        at_h = float(curve["at_h"])
+        for_h = float(curve["for_h"])
+        if at_h <= tau_h < at_h + for_h:
+            return peak
+        return base
+    raise ValueError(f"Unknown scalar curve kind: {kind}")
+
+
+def _eval_brine_curve(curve: dict, tau_h: float) -> float | None:
+    kind = curve["kind"]
+    if kind == "none":
+        return None
+    if kind == "const":
+        return float(curve["nacl_mM"])
+    if kind == "every":
+        period_h = float(curve["period_h"])
+        for_h = float(curve["for_h"])
+        nacl_mM = float(curve["nacl_mM"])
+        if period_h <= 0.0 or for_h <= 0.0:
+            return None
+        phase = tau_h % period_h if tau_h >= 0.0 else 0.0
+        if phase < for_h:
+            return nacl_mM
+        return None
+    if kind == "pulse":
+        base_nacl = float(curve["base_nacl_mM"])
+        peak_nacl = float(curve["peak_nacl_mM"])
+        at_h = float(curve["at_h"])
+        for_h = float(curve["for_h"])
+        if at_h <= tau_h < at_h + for_h:
+            return peak_nacl
+        return base_nacl if base_nacl > 0.0 else None
+    raise ValueError(f"Unknown brine curve kind: {kind}")
+
+
+def eval_stage_conditions(stage: StageSpec, tau_h: float) -> tuple[float, float, float | None]:
+    """Evaluate (temp_c, rh_percent, brine_nacl_mM) at stage-local time `tau_h`."""
+    temp_c = (
+        _eval_scalar_curve(stage.temp_curve, tau_h, stage.duration_h)
+        if stage.temp_curve is not None
+        else float(stage.temp_c)
+    )
+    rh_percent = (
+        _eval_scalar_curve(stage.rh_curve, tau_h, stage.duration_h)
+        if stage.rh_curve is not None
+        else float(stage.rh_percent)
+    )
+    brine_nacl_mM = (
+        _eval_brine_curve(stage.brine_curve, tau_h)
+        if stage.brine_curve is not None
+        else stage.brine_nacl_mM
+    )
+    return temp_c, rh_percent, brine_nacl_mM
+
+
+def stage_curve_breakpoints(stage: StageSpec) -> list[float]:
+    """Return sorted internal stage-local breakpoints in (0, stage.duration_h)."""
+    pts: set[float] = set()
+    dur = float(stage.duration_h)
+
+    for curve in (stage.temp_curve, stage.rh_curve):
+        if curve is None:
+            continue
+        kind = curve["kind"]
+        if kind == "ramp":
+            over_h = float(curve["over_h"])
+            if 0.0 < over_h < dur:
+                pts.add(over_h)
+        elif kind == "pulse":
+            at_h = float(curve["at_h"])
+            end_h = at_h + float(curve["for_h"])
+            if 0.0 < at_h < dur:
+                pts.add(at_h)
+            if 0.0 < end_h < dur:
+                pts.add(end_h)
+
+    if stage.brine_curve is not None:
+        bkind = stage.brine_curve["kind"]
+        if bkind == "pulse":
+            at_h = float(stage.brine_curve["at_h"])
+            end_h = at_h + float(stage.brine_curve["for_h"])
+            if 0.0 < at_h < dur:
+                pts.add(at_h)
+            if 0.0 < end_h < dur:
+                pts.add(end_h)
+        elif bkind == "every":
+            period_h = float(stage.brine_curve["period_h"])
+            for_h = float(stage.brine_curve["for_h"])
+            if period_h > 0.0 and for_h > 0.0:
+                k = 0
+                while k * period_h < dur:
+                    t_start = k * period_h
+                    t_end = t_start + for_h
+                    if 0.0 < t_start < dur:
+                        pts.add(t_start)
+                    if 0.0 < t_end < dur:
+                        pts.add(t_end)
+                    k += 1
+
+    return sorted(pts)
+
+
+def recipe_from_manifest(manifest: dict) -> RecipeSpec:
+    """Construct a simulator `RecipeSpec` from a canonical `curdl` manifest dict."""
+    payload = manifest["scientific_payload"]
+    geom_d = payload["geometry"]
+    if geom_d.get("model", "plug_1d") != "plug_1d":
+        raise ValueError(f"Unsupported geometry model: {geom_d.get('model')}")
+    geometry = GeometrySpec(
+        half_thickness_mm=float(geom_d["half_thickness_mm"]),
+        n_shells=int(geom_d["n_shells"]),
+        surface_dz_mm=float(geom_d["surface_dz_mm"]),
+    )
+
+    sub_d = payload["substrate"]
+    init_lactose_mM = float(sub_d["init_lactose_mM"])
+    init_citrate_mM = float(sub_d["init_citrate_mM"])
+    init_nacl_mM = float(sub_d.get("init_nacl_mM", 20.0))
+    init_moisture = float(sub_d["init_moisture"])
+    fat_fraction = float(sub_d["fat_fraction"])
+
+    cultures: list[CultureSpec] = []
+    kinetics_overrides: dict[str, StrainKinetics] = {}
+    for item in payload["consortium"]:
+        sid = str(item["strain_id"])
+        cultures.append(
+            CultureSpec(
+                strain_id=sid,
+                zone=str(item["zone"]),
+                inoculum_gdw_l=float(item["inoculum_gdw_l"]),
+            )
+        )
+        kin_d = item.get("kinetics")
+        if kin_d is not None:
+            kinetics_overrides[sid] = StrainKinetics(
+                strain_id=sid,
+                t_min=float(kin_d["t_min"]),
+                t_opt=float(kin_d["t_opt"]),
+                t_max=float(kin_d["t_max"]),
+                ph_min=float(kin_d["ph_min"]),
+                ph_opt=float(kin_d["ph_opt"]),
+                ph_max=float(kin_d["ph_max"]),
+                aw_min=float(kin_d["aw_min"]),
+                aw_opt=float(kin_d["aw_opt"]),
+                v_max={str(k): float(v) for k, v in kin_d["v_max"].items()},
+                ks={str(k): float(v) for k, v in kin_d["ks"].items()},
+                decay_rate_h=float(kin_d["decay_rate_h"]),
+                proteolysis_rate=float(kin_d["proteolysis_rate"]),
+                lipolysis_rate=float(kin_d["lipolysis_rate"]),
+                voc_rates_ug_gdw_h={
+                    str(k): float(v) for k, v in kin_d.get("voc_rates_ug_gdw_h", {}).items()
+                },
+            )
+
+    stages: list[StageSpec] = []
+    for st in payload["schedule"]:
+        dur_h = float(st["duration_h"])
+        raw_temp = st["temp_c"]
+        temp_curve = (
+            dict(raw_temp)
+            if isinstance(raw_temp, dict)
+            else {"kind": "const", "value": float(raw_temp)}
+        )
+        raw_rh = st["rh_percent"]
+        rh_curve = (
+            dict(raw_rh)
+            if isinstance(raw_rh, dict)
+            else {"kind": "const", "value": float(raw_rh)}
+        )
+        raw_brine = st.get("brine", {"kind": "none"})
+        brine_curve = dict(raw_brine) if isinstance(raw_brine, dict) else {"kind": "none"}
+
+        temp_0 = _eval_scalar_curve(temp_curve, 0.0, dur_h)
+        rh_0 = _eval_scalar_curve(rh_curve, 0.0, dur_h)
+        brine_0 = _eval_brine_curve(brine_curve, 0.0)
+        stages.append(
+            StageSpec(
+                name=str(st["name"]),
+                duration_h=dur_h,
+                temp_c=temp_0,
+                rh_percent=rh_0,
+                brine_nacl_mM=brine_0,
+                o2_vein_penetration=bool(st.get("o2_vein_penetration", False)),
+                max_dt_h=float(st.get("max_dt_h", 4.0)),
+                temp_curve=temp_curve,
+                rh_curve=rh_curve,
+                brine_curve=brine_curve,
+            )
+        )
+
+    g_d = payload["guards"]
+    guards = GuardSpec(
+        ph_at_24h_max=float(g_d["ph_at_24h_max"]),
+        max_headspace_nh3_ppmv=float(g_d["max_headspace_nh3_ppmv"]),
+        min_aw=float(g_d["min_aw"]),
+        max_aw=float(g_d["max_aw"]),
+        require_no_negative_mass=bool(g_d.get("require_no_negative_mass", True)),
+        require_allowlist=bool(g_d.get("require_allowlist", True)),
+    )
+
+    recipe_id = str(manifest["recipe_id"])
+    display_name = str(manifest.get("display_name") or recipe_id)
+    expected_family = payload.get("expected_family")
+    return RecipeSpec(
+        id=recipe_id,
+        display_name=display_name,
+        expected_family=str(expected_family) if expected_family is not None else None,
+        geometry=geometry,
+        cultures=cultures,
+        stages=stages,
+        init_lactose_mM=init_lactose_mM,
+        init_citrate_mM=init_citrate_mM,
+        init_moisture=init_moisture,
+        fat_fraction=fat_fraction,
+        guards=guards,
+        init_nacl_mM=init_nacl_mM,
+        kinetics_overrides=kinetics_overrides or None,
+    )
 
 
 def recipe_acidification_24h() -> RecipeSpec:

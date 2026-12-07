@@ -20,7 +20,7 @@ mifodb_source = "https://zenodo.org/api/records/13830159/files/MiFoDB_gamma_v1_A
 
 [openpom]
 id = "ai_nose_openpom_catalogue"
-url = "https://huggingface.co/sachin-kukkar/ai-nose-openpom/resolve/main/catalogue.npz"
+url = "https://huggingface.co/sachin-kukkar/ai-nose-openpom/resolve/35a35a081824b3655fd0f55abe4a67ac297b88d6/catalogue.npz"
 filename = "openpom/catalogue.npz"
 sha256 = "235fa0cd56d25234c806336d5228e61701d22e8148afdfa7a3824288e61ff70b"
 license = "Apache-2.0 / MIT (precomputed OpenPOM 10-model ensemble embeddings)"
@@ -53,7 +53,7 @@ efsa_qps = true
 fda_21cfr133 = true
 hdca_absent = true
 tyrdc_absent = true
-url = "https://raw.githubusercontent.com/Chrats-Melkonian/mi_cheese/main/data/Models/gapfilled/milk_ana/CHCC10675.xml"
+url = "https://raw.githubusercontent.com/Chrats-Melkonian/mi_cheese/015bbe51df1ed676a890e324dfed1717a90d5f53/data/Models/gapfilled/milk_ana/CHCC10675.xml"
 filename = "gems/CHCC10675.xml"
 archive_member = ""
 sha256 = "6b646cd3abcbde06c4f451c3fe1a16f6c80e37029eb7dbb9105d749873924b81"
@@ -71,7 +71,7 @@ efsa_qps = true
 fda_21cfr133 = true
 hdca_absent = true
 tyrdc_absent = true
-url = "https://raw.githubusercontent.com/Chrats-Melkonian/mi_cheese/main/data/Models/gapfilled/milk_ana/CHCC4895.xml"
+url = "https://raw.githubusercontent.com/Chrats-Melkonian/mi_cheese/015bbe51df1ed676a890e324dfed1717a90d5f53/data/Models/gapfilled/milk_ana/CHCC4895.xml"
 filename = "gems/CHCC4895.xml"
 archive_member = ""
 sha256 = "5d5c54c9ed7dd59978866312deeaa3d268a42804d60644c4beb9096f23939dfd"
@@ -89,7 +89,7 @@ efsa_qps = true
 fda_21cfr133 = true
 hdca_absent = true
 tyrdc_absent = true
-url = "https://forge.inrae.fr/tango/tango_models/-/raw/main/metabolic_models/freudenreichii.sbml"
+url = "https://forge.inrae.fr/tango/tango_models/-/raw/bc0bd9895942ed6d82faa9553c1f0a32f60cbbef/metabolic_models/freudenreichii.sbml"
 filename = "gems/freudenreichii.sbml"
 archive_member = ""
 sha256 = "9811b884aa5754fb09bcedc3638f9cd5208e882f921a056edea6507baf679588"
@@ -107,7 +107,7 @@ efsa_qps = true
 fda_21cfr133 = true
 hdca_absent = true
 tyrdc_absent = true
-url = "https://forge.inrae.fr/tango/tango_models/-/raw/main/metabolic_models/plantarum.sbml"
+url = "https://forge.inrae.fr/tango/tango_models/-/raw/bc0bd9895942ed6d82faa9553c1f0a32f60cbbef/metabolic_models/plantarum.sbml"
 filename = "gems/plantarum.sbml"
 archive_member = ""
 sha256 = "91f8459b53246bbbaffcebd2a045d85e1d5e0f4bb5f1ddf2dbc606e1e67a819e"
@@ -125,7 +125,7 @@ efsa_qps = false
 fda_21cfr133 = true
 hdca_absent = true
 tyrdc_absent = true
-url = "https://raw.githubusercontent.com/cdanielmachado/embl_gems/master/models/b/brevibacterium/Brevibacterium_linens_SMQ_1335.xml.gz"
+url = "https://raw.githubusercontent.com/cdanielmachado/embl_gems/260d0f133802adbc151de4d7b14fb34722e1d9f4/models/b/brevibacterium/Brevibacterium_linens_SMQ_1335.xml.gz"
 filename = "gems/Brevibacterium_linens_SMQ_1335.xml.gz"
 archive_member = ""
 sha256 = "60bb8fd58cb5f596a81cf97db24b86bb2826ac5935ba2167d2915042d211e757"
@@ -143,7 +143,7 @@ efsa_qps = false
 fda_21cfr133 = true
 hdca_absent = true
 tyrdc_absent = true
-url = "https://raw.githubusercontent.com/cdanielmachado/embl_gems/master/models/b/brevibacterium/Brevibacterium_linens_BS258.xml.gz"
+url = "https://raw.githubusercontent.com/cdanielmachado/embl_gems/260d0f133802adbc151de4d7b14fb34722e1d9f4/models/b/brevibacterium/Brevibacterium_linens_BS258.xml.gz"
 filename = "gems/Brevibacterium_linens_BS258.xml.gz"
 archive_member = ""
 sha256 = "791b64ad9692d9006f90fb0cb73a9560b465f7689c051d8f3f26792e8b626603"
@@ -161,7 +161,7 @@ efsa_qps = false
 fda_21cfr133 = true
 hdca_absent = true
 tyrdc_absent = true
-url = "https://raw.githubusercontent.com/cdanielmachado/embl_gems/master/models/s/staphylococcus/Staphylococcus_xylosus_HKUOPL8.xml.gz"
+url = "https://raw.githubusercontent.com/cdanielmachado/embl_gems/260d0f133802adbc151de4d7b14fb34722e1d9f4/models/s/staphylococcus/Staphylococcus_xylosus_HKUOPL8.xml.gz"
 filename = "gems/Staphylococcus_xylosus_HKUOPL8.xml.gz"
 archive_member = ""
 sha256 = "bd10c88d881b33b1aca9b9f6c12e0f66fe2350fe2f38d1742ffc7f4d14286833"
@@ -233,7 +233,7 @@ efsa_qps = true
 fda_21cfr133 = true
 hdca_absent = true
 tyrdc_absent = true
-url = "https://raw.githubusercontent.com/SysBioChalmers/yeast-GEM/main/model/yeast-GEM.xml"
+url = "https://raw.githubusercontent.com/SysBioChalmers/yeast-GEM/2d594ae1c4a2d550ccef120d96a58c7bbf586255/model/yeast-GEM.xml"
 filename = "gems/yeast-GEM.xml"
 archive_member = ""
 sha256 = "30842b15eefb0ef7e36cbdea86a9efddfacf69a871c8b054165faa9af9f6c8eb"
@@ -252,7 +252,7 @@ fda_21cfr133 = true
 hdca_absent = true
 tyrdc_absent = true
 mycotoxin_curated_domesticated = true
-url = "https://raw.githubusercontent.com/SysBioChalmers/Penicillium-GEMs/master/ModelFiles/xml_cobraCompliantIds/Proqueforti.xml"
+url = "https://raw.githubusercontent.com/SysBioChalmers/Penicillium-GEMs/337daae70d242483c95649d03aaaeb3deed7c9cf/ModelFiles/xml_cobraCompliantIds/Proqueforti.xml"
 filename = "gems/Proqueforti.xml"
 archive_member = ""
 sha256 = "72857087dfa3e2cc1c70555086290ba33d33b7a8d5dfa6e8ea47555bcf73b924"
@@ -271,10 +271,45 @@ fda_21cfr133 = true
 hdca_absent = true
 tyrdc_absent = true
 mycotoxin_curated_domesticated = true
-url = "https://raw.githubusercontent.com/SysBioChalmers/Penicillium-GEMs/master/ModelFiles/xml_cobraCompliantIds/Pcamemberti.xml"
+url = "https://raw.githubusercontent.com/SysBioChalmers/Penicillium-GEMs/337daae70d242483c95649d03aaaeb3deed7c9cf/ModelFiles/xml_cobraCompliantIds/Pcamemberti.xml"
 filename = "gems/Pcamemberti.xml"
 archive_member = ""
 sha256 = "ff139b1d24c979de5679a4388afbf01aa51374949bf7bf188dfd2c505530016f"
 license = "MIT / SysBioChalmers Penicillium-GEMs"
 patches = ["add_penicillium_lactate_uptake"]
 notes = "Requires 1-line L-lactate uptake patch and MetaCyc->MNXM mapping; primary driver of Layer B bloomy-rind 1-octen-3-ol + methyl ketones."
+
+[ref_assets.abraham_2012_behavior]
+url = "https://raw.githubusercontent.com/pyrfume/pyrfume-data/8054ea98ed675005ec10e67359902f500e4911b0/abraham_2012/behavior.csv"
+filename = "ref/abraham_2012_behavior.csv"
+sha256 = "d0d4f8682e0bbad9163f3d908bfd106f91930f8ea464c731413852f60d170e08"
+
+[ref_assets.abraham_2012_molecules]
+url = "https://raw.githubusercontent.com/pyrfume/pyrfume-data/8054ea98ed675005ec10e67359902f500e4911b0/abraham_2012/molecules.csv"
+filename = "ref/abraham_2012_molecules.csv"
+sha256 = "75415d71c881f0fe450bab1a79c9f8ffef6f1194649bfb5646dcd478cbf08e6e"
+
+[ref_assets.henry_5_0_0_f90]
+url = "https://www.henrys-law.org/henry_data/henry_5.0.0_f90.zip"
+filename = "ref/henry_5.0.0_f90.zip"
+sha256 = "07ed41907eef19af24b47d7835c9f434f5ab284f98e9818f21f4a8561d6f3e79"
+
+[ref_assets.hvard24_s1]
+url = "https://raw.githubusercontent.com/Hvard24/odt-prediction-ml/fd08102c3e398f6587381eef1292179488c5605f/data/Table_S1_dataset.csv"
+filename = "ref/hvard24_S1.csv"
+sha256 = "c5dd59002322b62a01b51aee438141e5a0e0fd44e140beebf998fa0c50e39641"
+
+[ref_assets.hvard24_s2]
+url = "https://raw.githubusercontent.com/Hvard24/odt-prediction-ml/fd08102c3e398f6587381eef1292179488c5605f/data/Table_S2_external_validation.csv"
+filename = "ref/hvard24_S2.csv"
+sha256 = "11c6a6fc4e8f541085ad1de452378ed96bb4cc569812c4675b79c147f89716e9"
+
+[ref_assets.mi_cheese_milk]
+url = "https://raw.githubusercontent.com/Chrats-Melkonian/mi_cheese/015bbe51df1ed676a890e324dfed1717a90d5f53/data/Models/data/milk.tsv"
+filename = "ref/mi_cheese_milk.tsv"
+sha256 = "516d4ee04607715b42ad9285d277936dab8f3ecdc0b0c71572da9357855c3091"
+
+[ref_assets.mi_cheese_t1]
+url = "https://raw.githubusercontent.com/Chrats-Melkonian/mi_cheese/015bbe51df1ed676a890e324dfed1717a90d5f53/data/T1/Biochemical/Cheese%20Tier%201%20biochemical%20rawdata_v3_14022020.csv"
+filename = "ref/mi_cheese_t1.csv"
+sha256 = "6f2054995d33733c90ebb033b5b6c0e102e5a8b03a983d6b6d3db351f5fab81c"

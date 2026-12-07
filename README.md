@@ -1,0 +1,156 @@
+# AlphaCheese (`curdl`)
+
+**AlphaCheese** is a mechanistic, food-safe virtual screening engine for cheese fermentation and aroma discovery. It combines a declarative, unit-checked S-expression recipe language (`curdl`), a 1D spatial dynamic Flux Balance Analysis (dFBA) simulator backed by `HiGHS`, secondary volatile kinetics, and Principal Odor Map (`OpenPOM`) olfactory scoring.
+
+Its purpose is practical: compress a large combinatorial space of cross-kingdom GRAS/QPS and traditional dairy cultures, substrates, and aging schedules down to safe, ecologically viable candidate recipes worth testing in real wet-lab pilot batches.
+
+---
+
+## Quickstart
+
+Requires **Python 3.12** and [`uv`](https://docs.astral.sh/uv/) (verified native on macOS Apple Silicon).
+
+```bash
+cd py
+
+# 1. Install dependencies
+uv sync --extra dev
+
+# 2. Download, SHA-256 verify, and compile all 14 allowlisted GEMs + OpenPOM embeddings
+uv run alphacheese ingest
+
+# 3. Validate a .curdl file (syntax, SI units, allowlist, and mandatory safety guards)
+uv run curdl check ../stdlib/classics.curdl
+
+# 4. Run a classic cheese or fresh Quebec poutine cheese curds
+uv run curdl run ../stdlib/classics.curdl --recipe swiss-emmental
+uv run curdl run ../examples/quebec_poutine_curds.curdl --recipe quebec-poutine-curds
+
+# 5. Run a Cartesian parameter sweep
+uv run curdl sweep ../examples/washed_alpine_sweep.curdl --sweep washed-alpine-grid
+
+# 6. Run the full test suite, Spike 0 validation gates, and linter
+uv run pytest
+uv run alphacheese validate
+uv run ruff check .
+```
+
+> **Offline / Mirror Support:** Set `ALPHACHEESE_ASSET_MIRROR` (local directory, `file://`, or HTTP/S mirror) to resolve all pinned raw SBMLs, OpenPOM embeddings, and reference tables without hitting upstream hosts.
+
+---
+
+## What `curdl` Looks Like
+
+`curdl` is a pure, total declarative S-expression DSL with attached SI unit literals (`20mm`, `13C`, `94%`, `8.2%`, `34mM`, `0.05g-dw/L`, `35ppm`, `24h`, `58.5d`), first-class `(culture ...)` definitions in `stdlib/cultures.curdl`, time curves (`ramp`, `pulse`, `every`), mandatory safety guards, and Cartesian sweeps:
+
+```scheme
+(use "stdlib/cultures.curdl")
+(use "stdlib/substrates.curdl")
+(use "stdlib/caves.curdl")
+
+(recipe washed-alpine-01
+  :version "0.1"
+  :seed 42
+  :display-name "Washed-Alpine Experimental Consortium"
+  (geometry plug-1d :half-thickness 20mm :shells 10 :surface-dz 0.25mm)
+  curd-semi-soft
+  (consortium
+    (strain lactococcus-lactis-inf517              :at :paste   :init 0.05g-dw/L)
+    (strain propionibacterium-freudenreichii-tango :at :paste   :init 0.02g-dw/L)
+    (strain debaryomyces-hansenii-lu2021           :at :surface :init 0.03g-dw/L)
+    (strain brevibacterium-linens-smq1335          :at :surface :init 0.015g-dw/L))
+  (schedule
+    (stage acidification :for 24h :temp 30C :rh 90%)
+    (stage brining       :for 12h :temp 14C :rh 92% :brine 8.2%)
+    (stage warm-room     :for 21d :temp (ramp 14C 22C :over 3d) :rh 88%)
+    (stage rind-aging    :for 38d :temp 13C :rh 94% :wash (every 4d (brine 5%))))
+  guards-standard)
+
+(sweep washed-alpine-grid
+  :base washed-alpine-01
+  :axes ((:schedule.rind-aging.temp [12C 14C])
+         (:schedule.rind-aging.rh   [90% 94%])))
+```
+
+### CLI Commands
+
+- **`curdl check <file.curdl>`** — Lexes, parses, checks physical dimensions, enforces trusted `stdlib/cultures.curdl` allowlist membership, validates mandatory safety guards, and reports exact `file:line:col` diagnostics.
+- **`curdl lock <file.curdl> [--recipe NAME | --sweep NAME] --out <path>`** — Emits canonical, key-sorted SI JSON manifests (`manifest.json` / `sweep_manifest.json`) pinned with deterministic `run_sha256` digests.
+- **`curdl run <file.curdl|manifest.json> [--recipe NAME] [--out DIR]`** — Runs the 1D spatial simulator and writes `manifest.json`, `trajectory.npz`, `slices_final.parquet`, `voc_profile.parquet`, and `guards.json`.
+- **`curdl sweep <file.curdl> --sweep NAME [--out DIR]`** — Expands and executes a Cartesian sweep, writing per-point outputs plus `sweep_summary.json` and `sweep_summary.parquet`.
+
+---
+
+## How the Engine Works
+
+AlphaCheese separates macro-fermentation ecology from secondary flavor chemistry:
+
+1. **Offline GEM Compilation (`py/alphacheese_py/ingest/`):** Downloads 14 live-verified cross-kingdom dairy GEMs (LAB starters, *P. freudenreichii*, *B. linens*, *S. xylosus*, *D. hansenii*, *G. candidum*, *K. lactis*, *S. cerevisiae*, *P. roqueforti*, *P. camemberti*), verifies SHA-256 checksums, bridges bacteria and fungi via dual-field MetaNetX (`MNXM`) extraction, applies minimal documented patches, and compiles once via `cobra` (`glpk`) into sparse Parquet bundles.
+2. **Layer A — 1D Spatial dFBA (`py/alphacheese_py/sim/`):**
+   - Geometrically stretched 1D finite-volume grid (`0.25 mm` surface shell expanding toward the paste core) resolving thin aerobic rind biofilms.
+   - Implicit Crank-Nicolson diffusion for 9 macro-solutes (`lactose`, `lactate`, `o2`, `co2`, `nh4`, `propionate`, `acetate`, `citrate`, `nacl`) + coupled implicit `O2` reaction-diffusion + moisture/$a_w$ equilibration with cave `:rh`.
+   - Exact charge-balance + 3-site casein/phosphate buffer pH solver (`brentq`), Rosso cardinal $(T, \text{pH}, a_w)$ species inhibition, fair-share multi-species uptake, and persistent warm-started `highspy` single-LP **L1-pFBA** with ATPM starvation slack.
+3. **Layer B — Secondary Aroma Kinetics & Headspace Partitioning:**
+   - Casein proteolysis and milkfat lipolysis pools feeding species-catalyzed volatile conversions (diacetyl/acetoin, Strecker aldehydes/alcohols, methanethiol/DMDS/DMTS, methyl ketones, `1-octen-3-ol`, lactones, esters).
+   - pH-speciated 2-phase water/milkfat $\log P$ partitioning and temperature-dependent Sander v5.0.0 Henry's law $K_{aw}(T)$ into headspace `ppm_v` and Odor Activity Values (`OAV`).
+4. **Olfactory Scoring (`py/alphacheese_py/aroma/`):**
+   - OAV-weighted pooling over precomputed 256-D **OpenPOM** embeddings (`catalogue.npz`, zero PyTorch/DGL install) anchored against quantitative SIDA/OAV cheese family landmarks in `registry/cheese_landmarks.json`, with explicit defect penalties for inorganic `NH3` and `H2S`.
+
+---
+
+## Repository Layout
+
+```text
+alphacheese/
+├── README.md                    # This guide
+├── ROADMAP.md                   # Phased V0 -> wet-lab roadmap
+├── AGENTS.md                    # Engineering & safety guidelines
+├── docs/
+│   └── SPEC.md                  # Technical specification (Draft v0.2)
+├── stdlib/
+│   ├── cultures.curdl           # Trusted GRAS/traditional/curated culture catalog (14 strains)
+│   ├── substrates.curdl         # Standard pressed-curd presets
+│   ├── caves.curdl              # Standard cave environments & safety guard presets
+│   └── classics.curdl           # 5 canonical cheeses (Gouda/Cheddar, Swiss, Blue, Camembert, Munster)
+├── examples/
+│   ├── washed_alpine_sweep.curdl
+│   ├── dry_salted_cheddar_pulse.curdl
+│   └── quebec_poutine_curds.curdl
+├── registry/
+│   ├── gras_allowlist.toml      # Pinned upstream URLs, commit SHAs, SHA-256 hashes, safety tiers
+│   ├── milk_base_media.toml     # 83-compound milk_plus base medium
+│   ├── strain_kinetics.toml     # Cardinal physiology, uptake & Layer B aroma kinetics
+│   ├── solutes.toml             # Macro-solute diffusivities, pKa, and surface boundary constants
+│   ├── cheese_odorants.csv      # 36 audited cheese VOCs (ODTs, Sander Kaw, RDKit logP, SMILES)
+│   └── cheese_landmarks.json    # Quantitative SIDA/OAV cheese family landmarks
+└── py/
+    ├── pyproject.toml           # uv-managed Python 3.12 environment
+    ├── alphacheese_py/
+    │   ├── curdl/               # Hand-written S-expression compiler, unit checker, manifest lock, CLI
+    │   ├── ingest/              # SHA-256 downloader, registry builders, SBML -> Parquet compiler
+    │   ├── sim/                 # 1D stretched-grid dFBA, pH buffer, Layer B aroma, partitioning
+    │   └── aroma/               # OpenPOM catalogue lookup & landmark calibration scorer
+    └── tests/                   # 75 automated unit, compiler, offline-ingest, and end-to-end tests
+```
+
+`data/raw/`, `data/compiled/`, `runs/`, and `*.npz` are gitignored to keep the repo small and avoid redistributing large third-party SBML archives; `uv run alphacheese ingest` reproduces `data/` deterministically via SHA-256 verification.
+
+---
+
+## Verified Benchmarks & Validation Gates
+
+Measured on a 16-core Apple Silicon Mac (`uv run pytest` — **75/75 passing**, `uv run ruff check .` — **0 errors**):
+
+- **24h Acidification & Conservation:** *L. lactis* drops core pH from `6.65 → 5.15`, exact homolactic carbon stoichiometry (`ΔLac/ΔLcts = 3.80 ≤ 4.00`), zero negative concentrations, `0` infeasible LPs.
+- **Two-Stage Rind Succession:** *L. lactis* acidifies paste and suppresses *B. linens* through day 5, until surface *D. hansenii* depletes lactate and raises surface pH `> 6.0`, unlocking a `343×` *B. linens* bloom (verified with a yeast-free negative control).
+- **OpenPOM Landmark Calibration (5/5 Classic Cheeses via `curdl run`):** `gouda-cheddar`, `swiss-emmental` (with genuine Layer A Wood–Werkman propionate), `blue-roquefort`, `bloomy-camembert`, and `washed-rind-munster` all match their corresponding quantitative cheese family landmark.
+- **Warm-Start HiGHS Throughput:** `3.58 s` per 60-day 3-species trajectory (`32.2×` speedup over cold solves, `1.09e-11` pH warm-vs-cold agreement), sustaining **`~158` 60-day trajectories/min (`~9,500`/hr)** live across 16 cores.
+
+---
+
+## Safety Policy & Scientific Scope
+
+- **Three-Tier Culture Allowlist:** Only curated strains in `stdlib/cultures.curdl` (`QPS_RECOMMENDED`, `TRADITIONAL_DAIRY`, or domesticated mycotoxin-free `FILAMENTOUS_FUNGI_STRAIN_CURATED`) are accepted by default. Because standard bacterial GEMs do not encode `hdcA`/`tyrDC`, biogenic-amine risk is gated via strain allowlist curation paired with `ph_at_24h <= 5.30` and pH-speciated headspace `NH3` guards.
+- **Honest V0 Boundaries:** Layer A macro-fermentation, pH/salt/$O_2$ gradients, and microbial succession are mechanistic; Layer B secondary VOC rates are semi-empirical (endpoint-calibrated to published SIDA targets) and rheology/texture (e.g., melt or curd squeak elasticity) is out of scope for V0. Treat V0 outputs as a high-signal shortlist for **manual wet-lab pilot batches**, not a replacement for food-safety testing and tasting.
+
+See [docs/SPEC.md](docs/SPEC.md) for the mathematical specification and [ROADMAP.md](ROADMAP.md) for upcoming milestones (cross-kingdom discovery sweeps, Pareto novelty ranking, and wet-lab calibration).

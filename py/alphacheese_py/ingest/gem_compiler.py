@@ -513,24 +513,20 @@ def compile_strain(strain_id: str, force: bool = False) -> Path:
 def compile_core_strains(
     strain_ids: list[str] | None = None, force: bool = False
 ) -> dict[str, dict]:
-    """Compile selected (or core Spike 0) strains into data/compiled/."""
-    targets = strain_ids or [
-        "lactococcus_lactis_inf517",
-        "streptococcus_thermophilus_chcc4895",
-        "propionibacterium_freudenreichii_tango",
-        "lactiplantibacillus_plantarum_tango",
-        "brevibacterium_linens_smq1335",
-        "staphylococcus_xylosus_hkuopl8",
-        "geotrichum_candidum_lu2021",
-        "debaryomyces_hansenii_lu2021",
-        "penicillium_roqueforti_sysbio",
-        "penicillium_camemberti_sysbio",
-    ]
+    """Compile selected (or all allowlisted) strains into data/compiled/."""
+    targets = (
+        strain_ids
+        if strain_ids is not None
+        else list(load_allowlist()["strains"].keys())
+    )
     summaries: dict[str, dict] = {}
     for sid in targets:
         out_dir = compile_strain(sid, force=force)
         summaries[sid] = json.loads((out_dir / "meta.json").read_text(encoding="utf-8"))
     return summaries
+
+
+compile_all_strains = compile_core_strains
 
 
 if __name__ == "__main__":

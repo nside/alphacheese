@@ -13,7 +13,7 @@
 #   - blocked_sugar: zeroed in fresh milk so starters ferment lactose
 
 [metadata]
-source_url = "https://raw.githubusercontent.com/Chrats-Melkonian/mi_cheese/main/data/Models/data/milk.tsv"
+source_url = "https://raw.githubusercontent.com/Chrats-Melkonian/mi_cheese/015bbe51df1ed676a890e324dfed1717a90d5f53/data/Models/data/milk.tsv"
 source_sha256 = "516d4ee04607715b42ad9285d277936dab8f3ecdc0b0c71572da9357855c3091"
 license = "MIT (mi_cheese)"
 total_compounds = 83

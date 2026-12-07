@@ -22,6 +22,7 @@ dev = [
 
 [project.scripts]
 alphacheese = "alphacheese_py.cli:main"
+curdl = "alphacheese_py.curdl.cli:main"
 
 [build-system]
 requires = ["hatchling"]

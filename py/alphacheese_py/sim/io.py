@@ -17,8 +17,9 @@ def write_simulation_artifacts(
     out_dir: Path,
     sim: SimulationOutput,
     aroma: AromaScoreReport | None = None,
+    manifest: dict | None = None,
 ) -> dict[str, Path]:
-    """Write trajectory.npz, slices_final.parquet, voc_profile.parquet, and guards.json."""
+    """Write trajectory.npz, slices_final.parquet, voc_profile.parquet, guards.json, manifest."""
     out_dir.mkdir(parents=True, exist_ok=True)
     written: dict[str, Path] = {}
 
@@ -118,5 +119,13 @@ def write_simulation_artifacts(
     guards_path = out_dir / "guards.json"
     guards_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     written["guards_json"] = guards_path
+
+    if manifest is not None:
+        manifest_path = out_dir / "manifest.json"
+        manifest_path.write_text(
+            json.dumps(manifest, sort_keys=True, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        written["manifest_json"] = manifest_path
 
     return written

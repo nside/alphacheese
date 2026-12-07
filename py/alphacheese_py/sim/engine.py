@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import time
 import tomllib
 from dataclasses import dataclass
@@ -40,7 +42,12 @@ from alphacheese_py.sim.ph_buffer import (
     equilibrium_surface_moisture,
     solve_ph_profile,
 )
-from alphacheese_py.sim.recipes import RecipeSpec
+from alphacheese_py.sim.recipes import (
+    RecipeSpec,
+    eval_stage_conditions,
+    recipe_from_manifest,
+    stage_curve_breakpoints,
+)
 
 SOLUTE_ORDER: list[str] = [
     "lactose",
@@ -100,7 +107,33 @@ def run_simulation(
     """Execute full 1D spatial dFBA + Layer B aroma simulation for `recipe`."""
     t_wall_start = time.perf_counter()
 
-    # 1. Food-safety allowlist verification (fail-closed)
+    # 1. Food-safety allowlist & mandatory guard verification (fail-closed)
+    if not recipe.guards.require_allowlist:
+        raise PermissionError("require_allowlist guard cannot be disabled!")
+    if not recipe.guards.require_no_negative_mass:
+        raise ValueError("require_no_negative_mass guard cannot be disabled!")
+    if recipe.guards.ph_at_24h_max > 5.30 or recipe.guards.ph_at_24h_max <= 3.0:
+        raise ValueError(
+            f"Guard ph_at_24h_max={recipe.guards.ph_at_24h_max} "
+            "violates mandatory safety range (3.0, 5.30]."
+        )
+    if (
+        recipe.guards.max_headspace_nh3_ppmv > 35.0
+        or recipe.guards.max_headspace_nh3_ppmv <= 0.0
+    ):
+        raise ValueError(
+            f"Guard max_headspace_nh3_ppmv={recipe.guards.max_headspace_nh3_ppmv} "
+            "violates mandatory safety range (0.0, 35.0]."
+        )
+    if (
+        recipe.guards.min_aw < 0.75
+        or recipe.guards.max_aw > 0.999
+        or recipe.guards.min_aw >= recipe.guards.max_aw
+    ):
+        raise ValueError(
+            f"Guard aw bounds [{recipe.guards.min_aw}, {recipe.guards.max_aw}] invalid."
+        )
+
     allowlist = load_allowlist()
     allowed_strains = allowlist["strains"]
     for cult in recipe.cultures:
@@ -108,9 +141,20 @@ def run_simulation(
             raise PermissionError(
                 f"Culture '{cult.strain_id}' is NOT in registry/gras_allowlist.toml!"
             )
+        scfg = allowed_strains[cult.strain_id]
+        if not scfg.get("hdca_absent", False) or not scfg.get("tyrdc_absent", False):
+            raise PermissionError(
+                f"Culture '{cult.strain_id}' fails biogenic-amine (hdcA/tyrDC) absence requirement!"
+            )
+        if scfg.get("safety_tier") == "FILAMENTOUS_FUNGI_STRAIN_CURATED" and not scfg.get(
+            "mycotoxin_curated_domesticated", False
+        ):
+            raise PermissionError(
+                f"Culture '{cult.strain_id}' fails mycotoxin-curated "
+                "domesticated strain requirement!"
+            )
 
     solute_cfg = load_solutes_registry()
-    kinetics_map = load_strain_kinetics()
     odorant_specs = load_odorant_specs()
 
     # 2. Load compiled GEMs and initialize persistent HiGHS solvers
@@ -124,7 +168,16 @@ def run_simulation(
     nm = len(SOLUTE_ORDER)
 
     strain_ids = [c.strain_id for c in recipe.cultures]
-    kinetics_list: list[StrainKinetics] = [kinetics_map[sid] for sid in strain_ids]
+    overrides = recipe.kinetics_overrides or {}
+    kinetics_map: dict[str, StrainKinetics] | None = None
+    kinetics_list: list[StrainKinetics] = []
+    for sid in strain_ids:
+        if sid in overrides:
+            kinetics_list.append(overrides[sid])
+        else:
+            if kinetics_map is None:
+                kinetics_map = load_strain_kinetics()
+            kinetics_list.append(kinetics_map[sid])
 
     # One persistent warm-started HiGHS solver per (species, shell) for active shells
     # (gives tightest simplex basis continuity since each shell has its own local regime)
@@ -158,9 +211,10 @@ def run_simulation(
         solutes[:, m_idx] = float(solute_cfg[m_key]["default_init_mM"])
     solutes[:, SOLUTE_INDEX["lactose"]] = recipe.init_lactose_mM
     solutes[:, SOLUTE_INDEX["citrate"]] = recipe.init_citrate_mM
+    solutes[:, SOLUTE_INDEX["nacl"]] = recipe.init_nacl_mM
 
     moisture = np.full(nz, recipe.init_moisture, dtype=np.float64)
-    first_temp = recipe.stages[0].temp_c
+    first_temp, _, _ = eval_stage_conditions(recipe.stages[0], 0.0)
     ph = solve_ph_profile(
         lactate_mM=solutes[:, SOLUTE_INDEX["lactate"]],
         nh4_mM=solutes[:, SOLUTE_INDEX["nh4"]],
@@ -202,15 +256,23 @@ def run_simulation(
 
     # 4. Stage-by-stage adaptive time integration
     for stage in recipe.stages:
-        stage_end = t_cur + stage.duration_h
+        stage_start = t_cur
+        stage_end = stage_start + stage.duration_h
+        breakpoints = stage_curve_breakpoints(stage)
         dt_h = min(0.25, stage.max_dt_h, stage.duration_h)
-        temp_c = stage.temp_c
 
         while t_cur < stage_end - 1e-9:
             if total_steps >= max_steps:
                 break
-            dt_h = min(dt_h, stage_end - t_cur)
-            dt_s = dt_h * 3600.0
+            tau_cur = t_cur - stage_start
+            step_dt_h = min(dt_h, stage_end - t_cur)
+            for bp in breakpoints:
+                if tau_cur + 1e-9 < bp < tau_cur + step_dt_h:
+                    step_dt_h = bp - tau_cur
+                    break
+            tau_mid = tau_cur + 0.5 * step_dt_h
+            temp_c, rh_percent, brine_nacl_mM = eval_stage_conditions(stage, tau_mid)
+            dt_s = step_dt_h * 3600.0
 
             # Environmental cardinal activity matrix gamma_env[z, s]
             gamma_env = np.zeros((nz, ns), dtype=np.float64)
@@ -260,7 +322,7 @@ def run_simulation(
 
                 # Demand-weighted fair-share scaling per solute [mM/h]
                 tot_demand = biomass[z, :] @ kin_v  # shape (Nm,) [mM/h]
-                avail_rate = solutes[z, :] / dt_h  # shape (Nm,) [mM/h]
+                avail_rate = solutes[z, :] / step_dt_h  # shape (Nm,) [mM/h]
                 # Add continuous external gas supply rate for O2 in aerated surface/vein shells
                 o2_idx = SOLUTE_INDEX["o2"]
                 if z == 0:
@@ -383,15 +445,15 @@ def run_simulation(
             q10_prot = 1.6 ** ((temp_c - 13.0) / 10.0)
             active_fungal = np.where(is_fungal_species[None, :], biomass * gamma_env, 0.0)
             # First account for bacterial NH4 production drawn from casein AAs
-            bact_nh4_drawn = np.minimum(layer_b.casein_n_mM, dt_h * sol_prod[:, nh4_idx])
+            bact_nh4_drawn = np.minimum(layer_b.casein_n_mM, step_dt_h * sol_prod[:, nh4_idx])
             layer_b.casein_n_mM = np.maximum(0.0, layer_b.casein_n_mM - bact_nh4_drawn)
             # Then release fungal/yeast proteolytic NH4 strictly from remaining casein_n_mM
             # Cap fungal ammonification smoothly as NH4 builds (prevents runaway alkalinization)
             nh4_fungal_cap = 1.0 / (1.0 + (solutes[:, nh4_idx] / 14.0) ** 2)
             k_deam_h = (active_fungal @ prot_rates_arr) * 0.005 * q10_prot * nh4_fungal_cap
-            fungal_nh4_released = layer_b.casein_n_mM * (1.0 - np.exp(-k_deam_h * dt_h))
+            fungal_nh4_released = layer_b.casein_n_mM * (1.0 - np.exp(-k_deam_h * step_dt_h))
             layer_b.casein_n_mM = np.maximum(0.0, layer_b.casein_n_mM - fungal_nh4_released)
-            sol_prod[:, nh4_idx] += fungal_nh4_released / max(dt_h, 1e-12)
+            sol_prod[:, nh4_idx] += fungal_nh4_released / max(step_dt_h, 1e-12)
             # Slow mass-conservative diffusion of soluble hydrolyzed peptides toward the rind
             layer_b.casein_n_mM = crank_nicolson_step(
                 layer_b.casein_n_mM,
@@ -402,7 +464,7 @@ def run_simulation(
 
             # 4b. Semi-implicit non-negative biomass update: X_new = X * exp((mu - k_decay) * dt)
             decay = np.array([k.decay_rate_h for k in kinetics_list], dtype=np.float64)[None, :]
-            biomass = biomass * np.exp((mu_mat - decay) * dt_h)
+            biomass = biomass * np.exp((mu_mat - decay) * step_dt_h)
             biomass = np.maximum(biomass, 0.0)
 
             # 4c. Exact mass-conservative reaction update for all non-O2 solutes:
@@ -415,7 +477,7 @@ def run_simulation(
                     continue
                 solutes[:, m_idx] = np.maximum(
                     0.0,
-                    solutes[:, m_idx] + dt_h * (sol_prod[:, m_idx] - sol_upt[:, m_idx]),
+                    solutes[:, m_idx] + step_dt_h * (sol_prod[:, m_idx] - sol_upt[:, m_idx]),
                 )
 
             # 4d. Conservative 1D Crank-Nicolson diffusion & surface boundary conditions
@@ -440,9 +502,9 @@ def run_simulation(
                     f_nh3_surf = 1.0 / (1.0 + 10.0 ** (pka_t - float(ph[0])))
                     surf_k = float(scfg["k_mass_transfer_m_s"]) * f_nh3_surf
                     surf_ceq = 0.0
-                elif bc_type == "brine_or_neumann" and stage.brine_nacl_mM is not None:
+                elif bc_type == "brine_or_neumann" and brine_nacl_mM is not None:
                     surf_k = 3.5e-6
-                    surf_ceq = float(stage.brine_nacl_mM)
+                    surf_ceq = float(brine_nacl_mM)
 
                 if m_idx == o2_idx:
                     # Implicit biological O2 consumption sink [1/s] + optional vein aeration
@@ -468,7 +530,7 @@ def run_simulation(
 
             # 4e. Moisture desorption/equilibration coupled to cave :rh + slow moisture diffusion
             w_eq = equilibrium_surface_moisture(
-                stage.rh_percent, base_moisture=recipe.init_moisture
+                rh_percent, base_moisture=recipe.init_moisture
             )
             moisture = crank_nicolson_step(
                 moisture,
@@ -502,7 +564,7 @@ def run_simulation(
                 o2_mM=solutes[:, SOLUTE_INDEX["o2"]],
                 kinetics_list=kinetics_list,
                 odorant_specs=odorant_specs,
-                dt_h=dt_h,
+                dt_h=step_dt_h,
                 temp_c=temp_c,
             )
             active_voc_cols = np.any(layer_b.voc_ug_kg > 0.0, axis=0)
@@ -515,7 +577,7 @@ def run_simulation(
                     dt_s=dt_s,
                 )
 
-            t_cur += dt_h
+            t_cur += step_dt_h
             total_steps += 1
             min_mass_seen = min(min_mass_seen, float(biomass.min()), float(solutes.min()))
 
@@ -540,9 +602,9 @@ def run_simulation(
 
             # 4g. Adaptive dt controller (tight on rapid pH/growth changes, expands smoothly)
             max_dph = float(np.max(np.abs(ph - ph_prev)))
-            max_mu_dt = float(np.max(mu_mat)) * dt_h
+            max_mu_dt = float(np.max(mu_mat)) * step_dt_h
             if max_dph > 0.08 or max_mu_dt > 0.25:
-                dt_h = max(0.15, dt_h * 0.65)
+                dt_h = max(0.15, step_dt_h * 0.65)
             elif max_dph < 0.025 and max_mu_dt < 0.08:
                 dt_h = min(stage.max_dt_h, dt_h * 1.25)
 
@@ -642,4 +704,61 @@ def run_simulation(
         final_core_ph=float(ph_arr[-1, -1]),
         guards=guards,
         stats=stats,
+    )
+
+
+def run_simulation_from_manifest(
+    manifest: dict | Path | str,
+    warm_start: bool = True,
+    max_steps: int = 20000,
+    cold_presolve: str = "on",
+) -> SimulationOutput:
+    """Verify canonical `run_sha256` and allowlist metadata, then execute simulation."""
+    if isinstance(manifest, (str, Path)):
+        manifest_dict = json.loads(Path(manifest).read_text(encoding="utf-8"))
+    else:
+        manifest_dict = manifest
+
+    if "scientific_payload" not in manifest_dict or "run_sha256" not in manifest_dict:
+        raise ValueError("Manifest must contain 'scientific_payload' and 'run_sha256'.")
+
+    payload = manifest_dict["scientific_payload"]
+    canonical_bytes = json.dumps(
+        payload,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    ).encode("utf-8")
+    expected_sha256 = hashlib.sha256(canonical_bytes).hexdigest()
+    actual_sha256 = manifest_dict["run_sha256"]
+    if actual_sha256 != expected_sha256:
+        raise ValueError(
+            f"Manifest run_sha256 mismatch: expected {expected_sha256}, got {actual_sha256}"
+        )
+
+    allowlist = load_allowlist()
+    allowed_strains = allowlist["strains"]
+    for item in payload.get("consortium", []):
+        sid = str(item["strain_id"])
+        if sid not in allowed_strains:
+            raise PermissionError(f"Culture '{sid}' is NOT in registry/gras_allowlist.toml!")
+        scfg = allowed_strains[sid]
+        if item.get("sbml_sha256") != scfg["sha256"]:
+            raise ValueError(
+                f"Manifest SBML SHA-256 mismatch for '{sid}': "
+                f"manifest={item.get('sbml_sha256')}, allowlist={scfg['sha256']}"
+            )
+        if item.get("safety_tier") != scfg["safety_tier"]:
+            raise ValueError(
+                f"Manifest safety_tier mismatch for '{sid}': "
+                f"manifest={item.get('safety_tier')}, allowlist={scfg['safety_tier']}"
+            )
+
+    recipe = recipe_from_manifest(manifest_dict)
+    return run_simulation(
+        recipe,
+        warm_start=warm_start,
+        max_steps=max_steps,
+        cold_presolve=cold_presolve,
     )

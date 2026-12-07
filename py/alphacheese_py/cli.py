@@ -17,7 +17,10 @@ from alphacheese_py.ingest.build_registries import (
     build_cheese_odorants_csv,
     build_milk_base_media_toml,
 )
-from alphacheese_py.ingest.downloader import verify_all_allowlisted_assets
+from alphacheese_py.ingest.downloader import (
+    download_ref_assets,
+    verify_all_allowlisted_assets,
+)
 from alphacheese_py.ingest.gem_compiler import compile_core_strains
 from alphacheese_py.paths import repo_root
 from alphacheese_py.sim.engine import SOLUTE_INDEX, run_simulation
@@ -40,13 +43,18 @@ def cmd_ingest(args: argparse.Namespace) -> int:
     print(f"      Verified {len(verified)} assets.")
 
     if args.rebuild_registries:
-        print("[2/3] Rebuilding milk_base_media.toml and cheese_odorants.csv...")
+        print(
+            "[2/3] Fetching reference datasets and rebuilding "
+            "milk_base_media.toml and cheese_odorants.csv..."
+        )
+        ref_paths = download_ref_assets()
+        print(f"      Verified {len(ref_paths)} reference assets.")
         build_milk_base_media_toml()
         build_cheese_odorants_csv()
     else:
         print("[2/3] Keeping curated registries (pass --rebuild-registries to regenerate).")
 
-    print("[3/3] Compiling core GEMs via cobra (glpk) -> sparse Parquet IR...")
+    print("[3/3] Compiling allowlisted GEMs via cobra (glpk) -> sparse Parquet IR...")
     summaries = compile_core_strains(force=args.force)
     for sid, m in summaries.items():
         fba = m["live_fba_verification"]

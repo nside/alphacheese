@@ -1,0 +1,30 @@
+;; Washed-Alpine Mixed-Consortium Sweep Example (V0.1)
+;; Demonstrates stdlib imports, ramp temperature curve, periodic (every ...) brine wash,
+;; guards-standard, and a 2x2 Cartesian sweep over rind-aging temperature and RH.
+
+(use "stdlib/cultures.curdl")
+(use "stdlib/substrates.curdl")
+(use "stdlib/caves.curdl")
+
+(recipe washed-alpine-01
+  :version "0.1"
+  :seed 42
+  :display-name "Washed-Alpine Experimental Consortium"
+  (geometry plug-1d :half-thickness 20mm :shells 10 :surface-dz 0.25mm)
+  curd-semi-soft
+  (consortium
+    (strain lactococcus-lactis-inf517              :at :paste   :init 0.05g-dw/L)
+    (strain propionibacterium-freudenreichii-tango :at :paste   :init 0.02g-dw/L)
+    (strain debaryomyces-hansenii-lu2021           :at :surface :init 0.03g-dw/L)
+    (strain brevibacterium-linens-smq1335          :at :surface :init 0.015g-dw/L))
+  (schedule
+    (stage acidification :for 24h :temp 30C :rh 90%)
+    (stage brining       :for 12h :temp 14C :rh 92% :brine 8.2%)
+    (stage warm-room     :for 21d :temp (ramp 14C 22C :over 3d) :rh 88%)
+    (stage rind-aging    :for 38d :temp 13C :rh 94% :wash (every 4d (brine 5%))))
+  guards-standard)
+
+(sweep washed-alpine-grid
+  :base washed-alpine-01
+  :axes ((:schedule.rind-aging.temp [12C 14C])
+         (:schedule.rind-aging.rh   [90% 94%])))

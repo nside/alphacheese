@@ -7,16 +7,16 @@ AlphaCheese is a mechanistic, food-safe cheese fermentation & aroma discovery en
    - **Never** run `CarveMe` or `SMETANA` in V0.
    - **Never** use `cobra`'s `'scipy'` HiGHS optlang backend for SBML preprocessing (it rebuilds LPs from scratch and is ~40x slower than `'glpk'`).
 2. **Two-Layer 1D Spatial Simulation (`py/alphacheese_py/sim/`):**
-   - **Layer A (1D Spatial dFBA):** Stretched 1D finite-volume grid (0.25 mm surface resolution expanding toward the paste core), Crank-Nicolson diffusion, charge-balance + casein-buffer pH solver, moisture/$a_w$ coupling to cave `:rh` + NaCl, Rosso cardinal $(T, \text{pH}, a_w)$ species inhibition, fair-share multi-species uptake cap, semi-implicit non-negative state updates, adaptive `dt`, active-slice pruning, and persistent warm-started HiGHS LP (`highspy`, `presolve="off"`, simplex, single-threaded, ATPM starvation slack).
+   - **Layer A (1D Spatial dFBA):** Stretched 1D finite-volume grid (0.25 mm surface resolution expanding toward the paste core), Crank-Nicolson diffusion, charge-balance + casein-buffer pH solver, moisture/$a_w$ coupling to cave `:rh` + NaCl, Rosso cardinal $(T, \text{pH}, a_w)$ species inhibition, fair-share multi-species uptake cap, exact mass-conservative solute updates with implicit coupled $\text{O}_2$ reaction-diffusion, adaptive `dt`, active-slice pruning, and persistent warm-started HiGHS L1-pFBA LP (`highspy`, `presolve="off"` after call 0, simplex, single-threaded, ATPM starvation slack).
    - **Layer B (Secondary Aroma Kinetics & Phase Partitioning):** Casein proteolysis + milkfat lipolysis + species-catalyzed secondary volatile kinetics (citrate $\rightarrow$ diacetyl/acetoin, amino acids $\rightarrow$ Strecker aldehydes/alcohols/methanethiol/DMDS/DMTS, FFA $\rightarrow$ methyl ketones/1-octen-3-ol/lactones/esters), followed by pH-speciated 2-phase water/fat $\log P$ partitioning and temperature-dependent Henry's law $K_{aw}(T)$.
    - Output artifacts are Parquet + NPZ + `guards.json` (no Zarr v2/v3).
 3. **Olfactory Calibration (`py/alphacheese_py/aroma/`):**
    - Uses precomputed 256-D OpenPOM embeddings from `sachin-kukkar/ai-nose-openpom` `catalogue.npz` (4,983 molecules, zero PyTorch/DGL install on macOS arm64) matched via RDKit canonical SMILES.
    - Scores `NH3` and `H2S` explicitly as defect penalties (absent from `catalogue.npz`).
    - Calibrates against quantitative SIDA/OAV cheese family landmarks in `registry/cheese_landmarks.json` (never raw `FlavorDB2`, which suffers from centroid collapse).
-4. **Build Order (V0):**
-   - **Spike 0 (current):** Python + `highspy` 1D spatial dFBA + Layer B aroma + OpenPOM calibration must pass all 4 validation gates before building Rust `curdl` CLI (`check`/`lock`) and porting `dfba-sim` to Rust `highs` v2.4.0.
-   - **`curdl` DSL scope (V0.1):** Declarative S-expression DSL (`def`, typed SI unit literals, `recipe`, `guards`, Cartesian `sweep`, SHA-256 allowlist & canonical manifest lock). Higher-order `fn`/`map`/`let`/`merge` are deferred to V0.2.
+4. **Build Order & Language Boundary (All-Python V0):**
+   - **Spike 0 (done):** Python + `highspy` 1D spatial dFBA + Layer B aroma + OpenPOM calibration passed all 4 validation gates (~158 60-day trajectories/min on 16 cores).
+   - **Milestone 1 (`curdl` in Python + `stdlib/`):** Hand-written declarative S-expression compiler (`py/alphacheese_py/curdl/`): lexer/parser with exact byte spans, dimensional SI unit checker, pure/total evaluator (`use`, `def`, `culture`, `geometry`, `substrate`, `consortium`, `schedule`, time curves `ramp`/`pulse`/`every`, `guards`, `recipe`, Cartesian `sweep`), trusted `stdlib/*.curdl` allowlist, canonical SHA-256 `manifest.json` lockfile, and unified CLI (`curdl check`, `curdl lock`, `curdl run`, `curdl sweep`). Higher-order `fn`/`map`/`let`/`merge` and any optional Rust port (`curdl` / `dfba-sim`) are deferred to V0.2+.
 
 ## Toolchain & Commands
 
@@ -25,6 +25,7 @@ AlphaCheese is a mechanistic, food-safe cheese fermentation & aroma discovery en
   - `cd py && uv run pytest`
   - `cd py && uv run ruff check .`
   - `cd py && uv run alphacheese --help`
+  - `cd py && uv run curdl --help`
 - Do not install `dgl`, `openpom`, or `pyrfume` (broken on Python 3.12 arm64 / `numpy>=2`). Read raw CSVs directly where needed.
 
 ## Data Provenance, Safety & Licensing Rules

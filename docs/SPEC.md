@@ -8,7 +8,7 @@ Draft v0.2 incorporates all empirical findings from the live V0 feasibility audi
 - **Two-layer biological simulation:** Separating **Layer A** (1D spatial dFBA for macro-fermentation & microbial succession) from **Layer B** (secondary aroma kinetics for proteolysis, lipolysis, and non-growth-coupled cheese VOCs).
 - **Pre-built, live-verified GEM roster:** 10+ cross-kingdom starter, adjunct, yeast, and surface-ripening models aligned via dual-field MetaNetX (`MNXM`) extraction + canonical ID normalization — no `CarveMe` or `SMETANA` in V0.
 - **Zero-PyTorch Apple Silicon Olfaction:** Precomputed 256-D OpenPOM embeddings (`sachin-kukkar/ai-nose-openpom` `catalogue.npz`) covering 34/34 organic cheese VOCs, paired with audited ODT/Henry's-law/$\log P$ tables and quantitative SIDA/OAV cheese family landmarks (replacing raw `FlavorDB2`).
-- **Staged implementation:** Prove physics, biology, landmark calibration, and HiGHS warm-start throughput in Python/`highspy` (**Spike 0**), then build the declarative Rust `curdl` CLI (`check`/`lock`), then port `dfba-sim` to Rust `highs` v2.4.0 once Spike 0 passes.
+- **Staged All-Python V0 architecture:** Spike 0 proved Python + `highspy` (C++ HiGHS) delivers `~3.6 s` per 60-day trajectory and `~158` trajectories/min (~9,500/hr) across 16 cores. For V0, both the hand-written `curdl` compiler (`py/alphacheese_py/curdl/`) and the spatial simulator stay in Python under one `uv` toolchain while preserving an immutable, language-neutral `manifest.json` contract (enabling an optional Rust port later if ever needed).
 
 ---
 
@@ -16,10 +16,11 @@ Draft v0.2 incorporates all empirical findings from the live V0 feasibility audi
 
 | Phase | Scope | Status |
 |---|---|---|
-| **Spike 0 (Python + `highspy`)** | Offline SBML $\rightarrow$ Parquet IR compiler; 1D stretched-grid Crank-Nicolson + warm-started `highspy` Layer A dFBA; Layer B aroma kinetics + 2-phase water/fat $\log P$ + Henry's law $K_{aw}(T)$; OpenPOM landmark scorer; 4 automated validation gates + 60-day benchmark. | **Active** |
-| **Milestone 1 (Rust `curdl` CLI)** | Declarative S-expression parser (`def`, typed SI units, `recipe`, `guards`, Cartesian `sweep`), SHA-256 allowlist validator, canonical manifest lockfile (`curdl check`, `curdl lock`). | Next |
-| **Milestone 2 (Rust `dfba-sim`)** | Port validated Spike 0 physics engine to Rust `highs` v2.4.0 (`change_column_bounds`, `From<SolvedModel> for Model`, `set_threads(1)`) with Rayon multi-core sweep execution if Python throughput is insufficient. | Planned |
-| **V0.2 Extensions** | Higher-order `curdl` forms (`fn`, `map`, `let`, `merge`), `pom-mix` (PyTorch Geometric) mixture model, AGORA2 models (*L. helveticus*, *L. mesenteroides*), 2D axisymmetric wheel geometry. | Deferred |
+| **Spike 0 (Python + `highspy`)** | Offline SBML $\rightarrow$ Parquet IR compiler; 1D stretched-grid Crank-Nicolson + warm-started `highspy` Layer A dFBA; Layer B aroma kinetics + 2-phase water/fat $\log P$ + Henry's law $K_{aw}(T)$; OpenPOM landmark scorer; 4 automated validation gates + 60-day benchmark. | **Complete** |
+| **Milestone 1 (`curdl` in Python + `stdlib/`)** | Hand-written declarative S-expression compiler (`use`, `def`, `culture`, `geometry`, `substrate`, `consortium`, `schedule`, time curves `ramp`/`pulse`/`every`, `guards`, `recipe`, Cartesian `sweep`), `stdlib/` modules (`cultures`, `substrates`, `caves`, `classics`), SHA-256 allowlist & canonical `manifest.json` lockfile (`curdl check/lock/run/sweep`). | **Complete** |
+| **Milestone 2 (Discovery Sweep & Ranker)** | Multi-axis cross-kingdom sweeps, purchasable commercial starter mapping, Pareto Goldilocks novelty + desirability + defect ranker (`ranked_candidates.parquet` + wet-lab pilot batch cards). | Next |
+| **Milestone 3 (Longitudinal Calibration & Wet-Lab Loop)** | Longitudinal fitting against `mi_cheese` Tier 1 Cheddar / INRAE TANGO HPLC + structured wet-lab batch log feedback. | Planned |
+| **V0.2+ Optional Extensions** | Higher-order `curdl` forms (`fn`, `map`, `let`, `merge`), optional Rust `curdl` / `dfba-sim` (`highs` v2.4.0) port, `pom-mix` (PyTorch Geometric), AGORA2 models (*L. helveticus*, *L. mesenteroides*), 2D axisymmetric wheel geometry. | Deferred |
 
 ---
 
@@ -117,29 +118,46 @@ For each VOC $i$ with bulk cheese concentration $C_{\text{tot}, i}$ ($\text{mol/
 
 ---
 
-## 6. Declarative `curdl` DSL (V0.1 Target Schema)
+## 6. Declarative `curdl` DSL & `stdlib/` (V0.1)
 
-Once Spike 0 passes, the Rust `curdl` compiler will parse declarative S-expression recipes and compile them into canonical locked simulation manifests (`manifest.lock.json`):
-```lisp
-(def cave-washed {:temp 13 C :rh 94 %})
+`curdl` is a pure, total, S-expression DSL with attached SI unit literals (`20mm`, `13C`, `94%`, `34mM`, `0.05g-dw/L`, `35ppm`, `24h`, `58.5d`), first-class `(culture ...)` definitions in `stdlib/cultures.curdl`, first-class time curves (`ramp`, `pulse`, `every`), inline safety predicates (`guards`), and Cartesian sweeps (`sweep` with dotted path selectors).
 
-(recipe "munster-v0"
-  :geometry {:half-thickness 20 mm :shells 10 :surface-dz 0.25 mm}
-  :milk-base "registry/milk_base_media.toml"
-  :cultures [{:strain "lactococcus_lactis_inf517" :zone :paste :inoculum 0.05 g-dw/L}
-             {:strain "debaryomyces_hansenii_lu2021" :zone :surface :inoculum 0.02 g-dw/L}
-             {:strain "brevibacterium_linens_smq1335" :zone :surface :inoculum 0.01 g-dw/L}]
-  :schedule [{:stage "acidification" :duration 24 h :temp 30 C :rh 85 %}
-             {:stage "ripening"      :duration 59 d :env cave-washed}]
-  :guards {:ph-at-24h-max 5.3
-           :max-headspace-nh3 25 ppm
-           :allow-negative-mass false})
+Standard library modules live under `stdlib/`:
+- `stdlib/cultures.curdl` — Trusted GRAS/traditional/domesticated microbial catalog (unit-checked physiology, uptake kinetics, Layer B aroma rates, safety tier, pinned SBML SHA-256).
+- `stdlib/substrates.curdl` — Pressed-curd and milk presets (`curd-soft`, `curd-semi-soft`, `curd-semi-hard`, `curd-alpine`, `curd-blue`).
+- `stdlib/caves.curdl` — Standard cave environments and mandatory safety guard presets (`guards-standard`, `guards-strict`).
+- `stdlib/classics.curdl` — The 5 canonical baseline cheeses (`gouda-cheddar`, `swiss-emmental`, `blue-roquefort`, `bloomy-camembert`, `washed-rind-munster`).
 
-(sweep "washed-rh-grid"
-  :base "munster-v0"
-  :grid {:schedule.1.env.rh [88 % 92 % 96 %]
-         :schedule.1.env.temp [11 C 13 C 15 C]})
+Reference example:
+```scheme
+(use "stdlib/cultures.curdl")
+(use "stdlib/substrates.curdl")
+(use "stdlib/caves.curdl")
+
+(recipe washed-alpine-01
+  :version "0.1"
+  :seed 42
+  (geometry plug-1d :half-thickness 20mm :shells 10 :surface-dz 0.25mm)
+  curd-semi-soft
+  (consortium
+    (strain lactococcus-lactis-inf517              :at :paste   :init 0.05g-dw/L)
+    (strain propionibacterium-freudenreichii-tango :at :paste   :init 0.02g-dw/L)
+    (strain debaryomyces-hansenii-lu2021           :at :surface :init 0.03g-dw/L)
+    (strain brevibacterium-linens-smq1335          :at :surface :init 0.015g-dw/L))
+  (schedule
+    (stage acidification :for 24h :temp 30C :rh 90%)
+    (stage brining       :for 12h :temp 14C :rh 92% :brine 8.2%)
+    (stage warm-room     :for 21d :temp (ramp 14C 22C :over 3d) :rh 88%)
+    (stage rind-aging    :for 38d :temp 13C :rh 94% :wash (every 4d (brine 5%))))
+  guards-standard)
+
+(sweep washed-alpine-grid
+  :base washed-alpine-01
+  :axes ((:schedule.rind-aging.temp [11C 13C 15C])
+         (:schedule.rind-aging.rh   [88% 92% 96%])))
 ```
+
+`curdl lock` validates syntax, physical dimensions, trusted culture allowlist membership, and mandatory safety guards, then emits a deterministic key-sorted SI JSON manifest (`manifest.json`) with `run_sha256` computed over the canonical scientific payload (including resolved culture kinetics and `registry/` file hashes).
 
 ---
 

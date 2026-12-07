@@ -1,0 +1,298 @@
+;; AlphaCheese Trusted Microbial Culture Catalog (V0.1)
+;; Aligned with registry/gras_allowlist.toml and registry/strain_kinetics.toml.
+
+(culture lactococcus-lactis-inf517
+  :strain-id "lactococcus_lactis_inf517"
+  :species "Lactococcus lactis subsp. cremoris"
+  :strain "MG1363 (iNF517)"
+  :role :mesophilic-starter
+  :kingdom :bacteria
+  :safety-tier :qps-recommended
+  :efsa-qps true
+  :fda-21cfr133 true
+  :hdca-absent true
+  :tyrdc-absent true
+  :sbml-sha256 "3c696c2ceff5599e3052222dfd14b116339781bdae6da88ea2f0bcaddf229c06"
+  :t-min 4.0C :t-opt 30.0C :t-max 42.0C
+  :ph-min 4.55 :ph-opt 6.4 :ph-max 8.2
+  :aw-min 0.945 :aw-opt 0.995
+  :decay-rate 0.0008h^-1
+  :proteolysis-rate 0.14 :lipolysis-rate 0.05
+  :v-max ((lactose 9.0mmol/g-dw/h) (lactate 0.0mmol/g-dw/h) (o2 2.0mmol/g-dw/h) (nh4 3.0mmol/g-dw/h) (citrate 1.2mmol/g-dw/h))
+  :ks ((lactose 2.0mM) (lactate 5.0mM) (o2 0.02mM) (nh4 0.2mM) (citrate 1.0mM))
+  :voc-rates ((:diacetyl 6.0ug/g-dw/h) (:acetoin 42.0ug/g-dw/h) (:acetic-acid 1400.0ug/g-dw/h) (:butyric-acid 180.0ug/g-dw/h) (:isovaleric-acid 55.0ug/g-dw/h) (:isobutyric-acid 24.0ug/g-dw/h) (:2-methylbutyric-acid 10.0ug/g-dw/h) (:hexanoic-acid 32.0ug/g-dw/h) (:octanoic-acid 8.0ug/g-dw/h) (:3-methylbutanal 0.45ug/g-dw/h) (:2-methylbutanal 0.25ug/g-dw/h) (:methional 0.04ug/g-dw/h) (:methanethiol 0.005ug/g-dw/h) (:delta-decalactone 4.5ug/g-dw/h) (:delta-dodecalactone 6.5ug/g-dw/h) (:ethyl-butyrate 0.25ug/g-dw/h) (:ethyl-hexanoate 0.12ug/g-dw/h) (:2-phenylethanol 0.6ug/g-dw/h) (:3-methyl-1-butanol 0.6ug/g-dw/h)))
+
+(culture lactococcus-lactis-chcc10675
+  :strain-id "lactococcus_lactis_chcc10675"
+  :species "Lactococcus lactis"
+  :strain "CHCC10675"
+  :role :mesophilic-starter
+  :kingdom :bacteria
+  :safety-tier :qps-recommended
+  :efsa-qps true
+  :fda-21cfr133 true
+  :hdca-absent true
+  :tyrdc-absent true
+  :sbml-sha256 "6b646cd3abcbde06c4f451c3fe1a16f6c80e37029eb7dbb9105d749873924b81"
+  :t-min 4.0C :t-opt 30.0C :t-max 42.0C
+  :ph-min 4.55 :ph-opt 6.4 :ph-max 8.2
+  :aw-min 0.945 :aw-opt 0.995
+  :decay-rate 0.0008h^-1
+  :proteolysis-rate 0.15 :lipolysis-rate 0.05
+  :v-max ((lactose 9.0mmol/g-dw/h) (lactate 0.0mmol/g-dw/h) (o2 2.0mmol/g-dw/h) (nh4 3.0mmol/g-dw/h) (citrate 1.2mmol/g-dw/h))
+  :ks ((lactose 2.0mM) (lactate 5.0mM) (o2 0.02mM) (nh4 0.2mM) (citrate 1.0mM))
+  :voc-rates ((:diacetyl 6.5ug/g-dw/h) (:acetoin 45.0ug/g-dw/h) (:acetic-acid 1450.0ug/g-dw/h) (:butyric-acid 185.0ug/g-dw/h) (:isovaleric-acid 58.0ug/g-dw/h) (:isobutyric-acid 25.0ug/g-dw/h) (:2-methylbutyric-acid 10.0ug/g-dw/h) (:hexanoic-acid 34.0ug/g-dw/h) (:octanoic-acid 8.0ug/g-dw/h) (:3-methylbutanal 0.45ug/g-dw/h) (:2-methylbutanal 0.25ug/g-dw/h) (:methional 0.04ug/g-dw/h) (:methanethiol 0.005ug/g-dw/h) (:delta-decalactone 4.8ug/g-dw/h) (:delta-dodecalactone 6.8ug/g-dw/h) (:ethyl-butyrate 0.28ug/g-dw/h) (:ethyl-hexanoate 0.14ug/g-dw/h) (:2-phenylethanol 0.6ug/g-dw/h) (:3-methyl-1-butanol 0.6ug/g-dw/h)))
+
+(culture streptococcus-thermophilus-chcc4895
+  :strain-id "streptococcus_thermophilus_chcc4895"
+  :species "Streptococcus thermophilus"
+  :strain "CHCC4895"
+  :role :thermophilic-starter
+  :kingdom :bacteria
+  :safety-tier :qps-recommended
+  :efsa-qps true
+  :fda-21cfr133 true
+  :hdca-absent true
+  :tyrdc-absent true
+  :sbml-sha256 "5d5c54c9ed7dd59978866312deeaa3d268a42804d60644c4beb9096f23939dfd"
+  :t-min 12.0C :t-opt 42.0C :t-max 52.0C
+  :ph-min 4.7 :ph-opt 6.6 :ph-max 8.5
+  :aw-min 0.955 :aw-opt 0.995
+  :decay-rate 0.001h^-1
+  :proteolysis-rate 0.12 :lipolysis-rate 0.04
+  :v-max ((lactose 8.0mmol/g-dw/h) (lactate 0.0mmol/g-dw/h) (o2 2.0mmol/g-dw/h) (nh4 4.0mmol/g-dw/h) (citrate 0.3mmol/g-dw/h))
+  :ks ((lactose 2.5mM) (lactate 5.0mM) (o2 0.02mM) (nh4 0.2mM) (citrate 1.5mM))
+  :voc-rates ((:diacetyl 32.0ug/g-dw/h) (:acetoin 280.0ug/g-dw/h) (:acetic-acid 14000.0ug/g-dw/h) (:butyric-acid 2800.0ug/g-dw/h) (:isovaleric-acid 450.0ug/g-dw/h) (:3-methylbutanal 6.5ug/g-dw/h) (:2-methylpropanal 3.5ug/g-dw/h) (:delta-decalactone 80.0ug/g-dw/h) (:delta-dodecalactone 75.0ug/g-dw/h) (:ethyl-butyrate 4.5ug/g-dw/h)))
+
+(culture propionibacterium-freudenreichii-tango
+  :strain-id "propionibacterium_freudenreichii_tango"
+  :species "Propionibacterium freudenreichii"
+  :strain "CIRM-BIA 1 (TANGO)"
+  :role :swiss-eye-adjunct
+  :kingdom :bacteria
+  :safety-tier :qps-recommended
+  :efsa-qps true
+  :fda-21cfr133 true
+  :hdca-absent true
+  :tyrdc-absent true
+  :sbml-sha256 "9811b884aa5754fb09bcedc3638f9cd5208e882f921a056edea6507baf679588"
+  :t-min 7.0C :t-opt 27.0C :t-max 38.0C
+  :ph-min 4.95 :ph-opt 6.6 :ph-max 8.2
+  :aw-min 0.95 :aw-opt 0.995
+  :decay-rate 0.0005h^-1
+  :proteolysis-rate 0.2 :lipolysis-rate 0.1
+  :v-max ((lactose 0.0mmol/g-dw/h) (lactate 12.0mmol/g-dw/h) (o2 0.5mmol/g-dw/h) (nh4 2.0mmol/g-dw/h) (citrate 0.5mmol/g-dw/h))
+  :ks ((lactose 5.0mM) (lactate 4.0mM) (o2 0.05mM) (nh4 0.2mM) (citrate 1.0mM))
+  :voc-rates ((:butyric-acid 14000.0ug/g-dw/h) (:isovaleric-acid 4600.0ug/g-dw/h) (:isobutyric-acid 2200.0ug/g-dw/h) (:hexanoic-acid 1900.0ug/g-dw/h) (:3-methylbutanal 24.0ug/g-dw/h) (:2-methylbutanal 14.0ug/g-dw/h) (:2-methylpropanal 14.0ug/g-dw/h) (:methional 1.2ug/g-dw/h) (:delta-decalactone 220.0ug/g-dw/h) (:delta-dodecalactone 170.0ug/g-dw/h) (:ethyl-butyrate 14.0ug/g-dw/h) (:ethyl-hexanoate 6.5ug/g-dw/h) (:2-phenylethanol 16.0ug/g-dw/h)))
+
+(culture lactiplantibacillus-plantarum-tango
+  :strain-id "lactiplantibacillus_plantarum_tango"
+  :species "Lactiplantibacillus plantarum"
+  :strain "TANGO NSLAB"
+  :role :nslab-adjunct
+  :kingdom :bacteria
+  :safety-tier :qps-recommended
+  :efsa-qps true
+  :fda-21cfr133 true
+  :hdca-absent true
+  :tyrdc-absent true
+  :sbml-sha256 "91f8459b53246bbbaffcebd2a045d85e1d5e0f4bb5f1ddf2dbc606e1e67a819e"
+  :t-min 5.0C :t-opt 32.0C :t-max 44.0C
+  :ph-min 3.9 :ph-opt 6.0 :ph-max 8.2
+  :aw-min 0.93 :aw-opt 0.995
+  :decay-rate 0.0004h^-1
+  :proteolysis-rate 0.28 :lipolysis-rate 0.08
+  :v-max ((lactose 4.0mmol/g-dw/h) (lactate 0.0mmol/g-dw/h) (o2 1.5mmol/g-dw/h) (nh4 2.0mmol/g-dw/h) (citrate 1.0mmol/g-dw/h))
+  :ks ((lactose 3.0mM) (lactate 5.0mM) (o2 0.02mM) (nh4 0.2mM) (citrate 1.0mM))
+  :voc-rates ((:diacetyl 18.0ug/g-dw/h) (:acetoin 110.0ug/g-dw/h) (:acetic-acid 3800.0ug/g-dw/h) (:butyric-acid 620.0ug/g-dw/h) (:isovaleric-acid 210.0ug/g-dw/h) (:isobutyric-acid 90.0ug/g-dw/h) (:2-methylbutyric-acid 35.0ug/g-dw/h) (:hexanoic-acid 160.0ug/g-dw/h) (:3-methylbutanal 1.6ug/g-dw/h) (:2-methylbutanal 0.9ug/g-dw/h) (:methional 0.18ug/g-dw/h) (:methanethiol 0.03ug/g-dw/h) (:delta-decalactone 16.0ug/g-dw/h) (:delta-dodecalactone 22.0ug/g-dw/h) (:ethyl-butyrate 0.8ug/g-dw/h) (:ethyl-hexanoate 0.35ug/g-dw/h) (:2-phenylethanol 2.2ug/g-dw/h) (:3-methyl-1-butanol 1.8ug/g-dw/h)))
+
+(culture brevibacterium-linens-smq1335
+  :strain-id "brevibacterium_linens_smq1335"
+  :species "Brevibacterium linens"
+  :strain "SMQ-1335"
+  :role :washed-rind-smear
+  :kingdom :bacteria
+  :safety-tier :traditional-dairy
+  :efsa-qps false
+  :fda-21cfr133 true
+  :hdca-absent true
+  :tyrdc-absent true
+  :sbml-sha256 "60bb8fd58cb5f596a81cf97db24b86bb2826ac5935ba2167d2915042d211e757"
+  :t-min 4.0C :t-opt 23.0C :t-max 35.0C
+  :ph-min 5.75 :ph-opt 7.0 :ph-max 8.8
+  :aw-min 0.86 :aw-opt 0.985
+  :decay-rate 0.0004h^-1
+  :proteolysis-rate 0.6 :lipolysis-rate 0.16
+  :v-max ((lactose 0.0mmol/g-dw/h) (lactate 6.0mmol/g-dw/h) (o2 22.0mmol/g-dw/h) (nh4 2.0mmol/g-dw/h) (citrate 0.5mmol/g-dw/h))
+  :ks ((lactose 5.0mM) (lactate 4.0mM) (o2 0.02mM) (nh4 0.2mM) (citrate 1.0mM))
+  :voc-rates ((:methanethiol 115.0ug/g-dw/h) (:dimethyl-sulfide 75.0ug/g-dw/h) (:dimethyl-disulfide 230.0ug/g-dw/h) (:dimethyl-trisulfide 62.0ug/g-dw/h) (:methional 38.0ug/g-dw/h) (:isovaleric-acid 22000.0ug/g-dw/h) (:isobutyric-acid 8500.0ug/g-dw/h) (:2-methylbutyric-acid 7500.0ug/g-dw/h) (:butyric-acid 16000.0ug/g-dw/h) (:3-methylbutanal 48.0ug/g-dw/h) (:3-methyl-1-butanol 160.0ug/g-dw/h) (:2-phenylethanol 220.0ug/g-dw/h) (:phenylacetaldehyde 36.0ug/g-dw/h) (:indole 55.0ug/g-dw/h) (:skatole 8.5ug/g-dw/h) (:2-heptanone 90.0ug/g-dw/h)))
+
+(culture brevibacterium-linens-bs258
+  :strain-id "brevibacterium_linens_bs258"
+  :species "Brevibacterium linens"
+  :strain "BS258"
+  :role :washed-rind-smear
+  :kingdom :bacteria
+  :safety-tier :traditional-dairy
+  :efsa-qps false
+  :fda-21cfr133 true
+  :hdca-absent true
+  :tyrdc-absent true
+  :sbml-sha256 "791b64ad9692d9006f90fb0cb73a9560b465f7689c051d8f3f26792e8b626603"
+  :t-min 4.0C :t-opt 23.0C :t-max 35.0C
+  :ph-min 5.75 :ph-opt 7.0 :ph-max 8.8
+  :aw-min 0.86 :aw-opt 0.985
+  :decay-rate 0.0004h^-1
+  :proteolysis-rate 0.55 :lipolysis-rate 0.15
+  :v-max ((lactose 0.0mmol/g-dw/h) (lactate 6.0mmol/g-dw/h) (o2 22.0mmol/g-dw/h) (nh4 2.0mmol/g-dw/h) (citrate 0.5mmol/g-dw/h))
+  :ks ((lactose 5.0mM) (lactate 4.0mM) (o2 0.02mM) (nh4 0.2mM) (citrate 1.0mM))
+  :voc-rates ((:methanethiol 100.0ug/g-dw/h) (:dimethyl-sulfide 65.0ug/g-dw/h) (:dimethyl-disulfide 200.0ug/g-dw/h) (:dimethyl-trisulfide 54.0ug/g-dw/h) (:methional 32.0ug/g-dw/h) (:isovaleric-acid 20000.0ug/g-dw/h) (:isobutyric-acid 8000.0ug/g-dw/h) (:2-methylbutyric-acid 6500.0ug/g-dw/h) (:indole 45.0ug/g-dw/h) (:skatole 7.0ug/g-dw/h)))
+
+(culture staphylococcus-xylosus-hkuopl8
+  :strain-id "staphylococcus_xylosus_hkuopl8"
+  :species "Staphylococcus xylosus"
+  :strain "HKUOPL8"
+  :role :washed-rind-adjunct
+  :kingdom :bacteria
+  :safety-tier :traditional-dairy
+  :efsa-qps false
+  :fda-21cfr133 true
+  :hdca-absent true
+  :tyrdc-absent true
+  :sbml-sha256 "bd10c88d881b33b1aca9b9f6c12e0f66fe2350fe2f38d1742ffc7f4d14286833"
+  :t-min 6.0C :t-opt 28.0C :t-max 40.0C
+  :ph-min 5.1 :ph-opt 6.8 :ph-max 8.8
+  :aw-min 0.86 :aw-opt 0.985
+  :decay-rate 0.0005h^-1
+  :proteolysis-rate 0.3 :lipolysis-rate 0.15
+  :v-max ((lactose 3.0mmol/g-dw/h) (lactate 4.0mmol/g-dw/h) (o2 15.0mmol/g-dw/h) (nh4 2.0mmol/g-dw/h) (citrate 0.5mmol/g-dw/h))
+  :ks ((lactose 3.0mM) (lactate 4.0mM) (o2 0.02mM) (nh4 0.2mM) (citrate 1.0mM))
+  :voc-rates ((:isovaleric-acid 8000.0ug/g-dw/h) (:2-methylbutyric-acid 3500.0ug/g-dw/h) (:3-methylbutanal 25.0ug/g-dw/h) (:diacetyl 30.0ug/g-dw/h) (:indole 12.0ug/g-dw/h) (:methanethiol 12.0ug/g-dw/h) (:dimethyl-disulfide 24.0ug/g-dw/h)))
+
+(culture geotrichum-candidum-lu2021
+  :strain-id "geotrichum_candidum_lu2021"
+  :species "Geotrichum candidum"
+  :strain "Lu2021 BioModels"
+  :role :rind-deacidifier-yeast
+  :kingdom :fungi-yeast
+  :safety-tier :traditional-dairy
+  :efsa-qps false
+  :fda-21cfr133 true
+  :hdca-absent true
+  :tyrdc-absent true
+  :sbml-sha256 "a82b1519e3e6b27e4f65305172e975106062c91dbbbd920cf654b714ff378cd5"
+  :t-min 3.0C :t-opt 24.0C :t-max 35.0C
+  :ph-min 3.9 :ph-opt 5.8 :ph-max 8.2
+  :aw-min 0.935 :aw-opt 0.99
+  :decay-rate 0.0005h^-1
+  :proteolysis-rate 0.35 :lipolysis-rate 0.22
+  :v-max ((lactose 0.0mmol/g-dw/h) (lactate 18.0mmol/g-dw/h) (o2 30.0mmol/g-dw/h) (nh4 4.0mmol/g-dw/h) (citrate 1.0mmol/g-dw/h))
+  :ks ((lactose 5.0mM) (lactate 3.0mM) (o2 0.015mM) (nh4 0.2mM) (citrate 1.0mM))
+  :voc-rates ((:2-phenylethanol 120.0ug/g-dw/h) (:3-methyl-1-butanol 65.0ug/g-dw/h) (:phenylacetaldehyde 16.0ug/g-dw/h) (:3-methylbutanal 15.0ug/g-dw/h) (:isovaleric-acid 2800.0ug/g-dw/h) (:isobutyric-acid 1100.0ug/g-dw/h) (:2-methylbutyric-acid 900.0ug/g-dw/h) (:butyric-acid 3200.0ug/g-dw/h) (:hexanoic-acid 1800.0ug/g-dw/h) (:methional 2.5ug/g-dw/h) (:methanethiol 1.5ug/g-dw/h) (:dimethyl-disulfide 8.0ug/g-dw/h) (:dimethyl-trisulfide 2.5ug/g-dw/h) (:dimethyl-sulfide 2.0ug/g-dw/h) (:1-octen-3-ol 22.0ug/g-dw/h)))
+
+(culture debaryomyces-hansenii-lu2021
+  :strain-id "debaryomyces_hansenii_lu2021"
+  :species "Debaryomyces hansenii"
+  :strain "Lu2021 BioModels"
+  :role :halotolerant-rind-yeast
+  :kingdom :fungi-yeast
+  :safety-tier :qps-recommended
+  :efsa-qps true
+  :fda-21cfr133 true
+  :hdca-absent true
+  :tyrdc-absent true
+  :sbml-sha256 "284f14c4af861fc6ab3f23c605b5e671e7a2d086ff5db60ac13d3cd53e68c10c"
+  :t-min 2.0C :t-opt 22.0C :t-max 34.0C
+  :ph-min 3.8 :ph-opt 5.8 :ph-max 8.5
+  :aw-min 0.84 :aw-opt 0.985
+  :decay-rate 0.0005h^-1
+  :proteolysis-rate 0.22 :lipolysis-rate 0.12
+  :v-max ((lactose 0.0mmol/g-dw/h) (lactate 16.0mmol/g-dw/h) (o2 28.0mmol/g-dw/h) (nh4 3.0mmol/g-dw/h) (citrate 1.0mmol/g-dw/h))
+  :ks ((lactose 5.0mM) (lactate 3.0mM) (o2 0.015mM) (nh4 0.2mM) (citrate 1.0mM))
+  :voc-rates ((:2-phenylethanol 65.0ug/g-dw/h) (:3-methyl-1-butanol 50.0ug/g-dw/h) (:phenylacetaldehyde 9.0ug/g-dw/h) (:3-methylbutanal 11.0ug/g-dw/h) (:isovaleric-acid 1800.0ug/g-dw/h) (:isobutyric-acid 700.0ug/g-dw/h) (:butyric-acid 2200.0ug/g-dw/h) (:ethyl-butyrate 12.0ug/g-dw/h) (:ethyl-hexanoate 6.0ug/g-dw/h) (:methional 3.5ug/g-dw/h) (:dimethyl-disulfide 6.0ug/g-dw/h) (:dimethyl-trisulfide 1.6ug/g-dw/h)))
+
+(culture kluyveromyces-lactis-lu2021
+  :strain-id "kluyveromyces_lactis_lu2021"
+  :species "Kluyveromyces lactis"
+  :strain "Lu2021 BioModels"
+  :role :dairy-yeast
+  :kingdom :fungi-yeast
+  :safety-tier :qps-recommended
+  :efsa-qps true
+  :fda-21cfr133 true
+  :hdca-absent true
+  :tyrdc-absent true
+  :sbml-sha256 "b1d6a5a67fa57fe6ac62e89b0b72e5fec6d0df5f0322078eaef83ca5bba098cb"
+  :t-min 3.0C :t-opt 25.0C :t-max 37.0C
+  :ph-min 3.8 :ph-opt 5.8 :ph-max 8.2
+  :aw-min 0.9 :aw-opt 0.99
+  :decay-rate 0.0005h^-1
+  :proteolysis-rate 0.18 :lipolysis-rate 0.1
+  :v-max ((lactose 0.0mmol/g-dw/h) (lactate 14.0mmol/g-dw/h) (o2 24.0mmol/g-dw/h) (nh4 3.0mmol/g-dw/h) (citrate 1.0mmol/g-dw/h))
+  :ks ((lactose 5.0mM) (lactate 3.0mM) (o2 0.015mM) (nh4 0.2mM) (citrate 1.0mM))
+  :voc-rates ((:ethyl-butyrate 18.0ug/g-dw/h) (:ethyl-hexanoate 9.0ug/g-dw/h) (:2-phenylethanol 80.0ug/g-dw/h) (:3-methyl-1-butanol 55.0ug/g-dw/h) (:3-methylbutanal 10.0ug/g-dw/h) (:acetoin 45.0ug/g-dw/h) (:diacetyl 8.0ug/g-dw/h)))
+
+(culture saccharomyces-cerevisiae-yeast9
+  :strain-id "saccharomyces_cerevisiae_yeast9"
+  :species "Saccharomyces cerevisiae"
+  :strain "S288C (Yeast9)"
+  :role :reference-yeast
+  :kingdom :fungi-yeast
+  :safety-tier :qps-recommended
+  :efsa-qps true
+  :fda-21cfr133 true
+  :hdca-absent true
+  :tyrdc-absent true
+  :sbml-sha256 "30842b15eefb0ef7e36cbdea86a9efddfacf69a871c8b054165faa9af9f6c8eb"
+  :t-min 3.0C :t-opt 25.0C :t-max 37.0C
+  :ph-min 3.8 :ph-opt 5.8 :ph-max 8.2
+  :aw-min 0.9 :aw-opt 0.99
+  :decay-rate 0.0005h^-1
+  :proteolysis-rate 0.16 :lipolysis-rate 0.08
+  :v-max ((lactose 0.0mmol/g-dw/h) (lactate 12.0mmol/g-dw/h) (o2 22.0mmol/g-dw/h) (nh4 3.0mmol/g-dw/h) (citrate 1.0mmol/g-dw/h))
+  :ks ((lactose 5.0mM) (lactate 3.0mM) (o2 0.015mM) (nh4 0.2mM) (citrate 1.0mM))
+  :voc-rates ((:ethyl-butyrate 22.0ug/g-dw/h) (:ethyl-hexanoate 12.0ug/g-dw/h) (:2-phenylethanol 95.0ug/g-dw/h) (:3-methyl-1-butanol 70.0ug/g-dw/h) (:3-methylbutanal 8.0ug/g-dw/h) (:acetoin 35.0ug/g-dw/h) (:diacetyl 6.0ug/g-dw/h)))
+
+(culture penicillium-roqueforti-sysbio
+  :strain-id "penicillium_roqueforti_sysbio"
+  :species "Penicillium roqueforti"
+  :strain "FM164 (SysBioChalmers)"
+  :role :blue-cheese-mold
+  :kingdom :fungi-filamentous
+  :safety-tier :filamentous-fungi-strain-curated
+  :efsa-qps false
+  :fda-21cfr133 true
+  :hdca-absent true
+  :tyrdc-absent true
+  :mycotoxin-curated true
+  :sbml-sha256 "72857087dfa3e2cc1c70555086290ba33d33b7a8d5dfa6e8ea47555bcf73b924"
+  :t-min 2.0C :t-opt 22.0C :t-max 33.0C
+  :ph-min 3.8 :ph-opt 5.8 :ph-max 8.5
+  :aw-min 0.89 :aw-opt 0.99
+  :decay-rate 0.0004h^-1
+  :proteolysis-rate 0.32 :lipolysis-rate 0.85
+  :v-max ((lactose 0.0mmol/g-dw/h) (lactate 10.0mmol/g-dw/h) (o2 18.0mmol/g-dw/h) (nh4 3.0mmol/g-dw/h) (citrate 0.5mmol/g-dw/h))
+  :ks ((lactose 5.0mM) (lactate 4.0mM) (o2 0.015mM) (nh4 0.2mM) (citrate 1.0mM))
+  :voc-rates ((:2-heptanone 2600.0ug/g-dw/h) (:2-nonanone 2100.0ug/g-dw/h) (:2-pentanone 820.0ug/g-dw/h) (:2-undecanone 360.0ug/g-dw/h) (:2-heptanol 280.0ug/g-dw/h) (:2-nonanol 200.0ug/g-dw/h) (:1-octen-3-ol 18.0ug/g-dw/h) (:butyric-acid 28000.0ug/g-dw/h) (:hexanoic-acid 21000.0ug/g-dw/h) (:octanoic-acid 16000.0ug/g-dw/h) (:isovaleric-acid 2400.0ug/g-dw/h) (:ethyl-butyrate 35.0ug/g-dw/h) (:ethyl-hexanoate 26.0ug/g-dw/h) (:3-methyl-1-butanol 52.0ug/g-dw/h) (:2-phenylethanol 32.0ug/g-dw/h) (:delta-decalactone 95.0ug/g-dw/h)))
+
+(culture penicillium-camemberti-sysbio
+  :strain-id "penicillium_camemberti_sysbio"
+  :species "Penicillium camemberti"
+  :strain "FM013 (SysBioChalmers)"
+  :role :bloomy-rind-mold
+  :kingdom :fungi-filamentous
+  :safety-tier :filamentous-fungi-strain-curated
+  :efsa-qps false
+  :fda-21cfr133 true
+  :hdca-absent true
+  :tyrdc-absent true
+  :mycotoxin-curated true
+  :sbml-sha256 "ff139b1d24c979de5679a4388afbf01aa51374949bf7bf188dfd2c505530016f"
+  :t-min 3.0C :t-opt 22.0C :t-max 32.0C
+  :ph-min 4.0 :ph-opt 6.0 :ph-max 8.5
+  :aw-min 0.91 :aw-opt 0.99
+  :decay-rate 0.0004h^-1
+  :proteolysis-rate 0.45 :lipolysis-rate 0.5
+  :v-max ((lactose 0.0mmol/g-dw/h) (lactate 12.0mmol/g-dw/h) (o2 22.0mmol/g-dw/h) (nh4 3.0mmol/g-dw/h) (citrate 0.5mmol/g-dw/h))
+  :ks ((lactose 5.0mM) (lactate 4.0mM) (o2 0.015mM) (nh4 0.2mM) (citrate 1.0mM))
+  :voc-rates ((:1-octen-3-ol 580.0ug/g-dw/h) (:2-nonanone 1400.0ug/g-dw/h) (:2-heptanone 900.0ug/g-dw/h) (:2-undecanone 220.0ug/g-dw/h) (:2-phenylethanol 950.0ug/g-dw/h) (:phenylacetaldehyde 120.0ug/g-dw/h) (:3-methylbutanal 85.0ug/g-dw/h) (:3-methyl-1-butanol 320.0ug/g-dw/h) (:methional 18.0ug/g-dw/h) (:dimethyl-trisulfide 6.0ug/g-dw/h) (:dimethyl-disulfide 10.0ug/g-dw/h) (:butyric-acid 32000.0ug/g-dw/h) (:hexanoic-acid 25000.0ug/g-dw/h) (:octanoic-acid 20000.0ug/g-dw/h) (:isovaleric-acid 16000.0ug/g-dw/h) (:delta-decalactone 750.0ug/g-dw/h)))

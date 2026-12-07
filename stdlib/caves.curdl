@@ -1,0 +1,29 @@
+;; AlphaCheese Standard Ripening Cave Environments & Safety Guards (V0.1)
+
+(guards guards-standard
+  :ph-at-24h-max 5.30
+  :max-headspace-nh3 35ppm
+  :min-aw 0.80
+  :max-aw 0.999
+  :require-no-negative-mass true
+  :require-allowlist true)
+
+(guards guards-strict
+  :ph-at-24h-max 5.15
+  :max-headspace-nh3 20ppm
+  :min-aw 0.84
+  :max-aw 0.995
+  :require-no-negative-mass true
+  :require-allowlist true)
+
+(def cave-bloomy-temp 11.5C)
+(def cave-bloomy-rh 92%)
+
+(def cave-washed-temp 13.5C)
+(def cave-washed-rh 94%)
+
+(def cave-blue-temp 10.5C)
+(def cave-blue-rh 93%)
+
+(def cave-cellar-temp 12.0C)
+(def cave-cellar-rh 85%)
