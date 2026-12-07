@@ -1,0 +1,477 @@
+# Per-Strain Physiological Cardinal Parameters, Uptake Kinetics & Layer B Aroma Rates (V0.2)
+#
+# Cardinal model (Rosso et al. 1995):
+#   gamma(X) = 0 if X <= X_min or X >= X_max else
+#              ((X - X_max) * (X - X_min)^2) /
+#              ((X_opt - X_min) * ((X_opt - X_min)*(X - X_opt) - (X_opt - X_max)*(X_opt + X_min - 2*X)))
+#
+# Uptake rates v_max_* are in mmol / (gDW * h); Monod K_s in mM.
+# Layer B VOC production rates are in ug_VOC / (gDW_active * h) at full precursor pool saturation.
+
+[strains.lactococcus_lactis_inf517]
+# Mesophilic homolactic acidifier
+t_min = 4.0
+t_opt = 30.0
+t_max = 42.0
+ph_min = 4.55
+ph_opt = 6.40
+ph_max = 8.20
+aw_min = 0.945
+aw_opt = 0.995
+v_max_lactose = 9.0
+ks_lactose = 2.0
+v_max_lactate = 0.0
+ks_lactate = 5.0
+v_max_o2 = 2.0
+ks_o2 = 0.02
+v_max_nh4 = 3.0
+ks_nh4 = 0.2
+v_max_citrate = 1.2
+ks_citrate = 1.0
+decay_rate_h = 0.0008
+proteolysis_rate = 0.14
+lipolysis_rate = 0.05
+[strains.lactococcus_lactis_inf517.voc_rates_ug_gdw_h]
+diacetyl = 6.0
+acetoin = 42.0
+acetic_acid = 1400.0
+butyric_acid = 180.0
+isovaleric_acid = 55.0
+isobutyric_acid = 24.0
+2_methylbutyric_acid = 10.0
+hexanoic_acid = 32.0
+octanoic_acid = 8.0
+3_methylbutanal = 0.45
+2_methylbutanal = 0.25
+methional = 0.04
+methanethiol = 0.005
+delta_decalactone = 4.5
+delta_dodecalactone = 6.5
+ethyl_butyrate = 0.25
+ethyl_hexanoate = 0.12
+2_phenylethanol = 0.6
+3_methyl_1_butanol = 0.6
+
+[strains.lactococcus_lactis_chcc10675]
+t_min = 4.0
+t_opt = 30.0
+t_max = 42.0
+ph_min = 4.55
+ph_opt = 6.40
+ph_max = 8.20
+aw_min = 0.945
+aw_opt = 0.995
+v_max_lactose = 9.0
+ks_lactose = 2.0
+v_max_lactate = 0.0
+ks_lactate = 5.0
+v_max_o2 = 2.0
+ks_o2 = 0.02
+v_max_nh4 = 3.0
+ks_nh4 = 0.2
+v_max_citrate = 1.2
+ks_citrate = 1.0
+decay_rate_h = 0.0008
+proteolysis_rate = 0.15
+lipolysis_rate = 0.05
+[strains.lactococcus_lactis_chcc10675.voc_rates_ug_gdw_h]
+diacetyl = 6.5
+acetoin = 45.0
+acetic_acid = 1450.0
+butyric_acid = 185.0
+isovaleric_acid = 58.0
+isobutyric_acid = 25.0
+2_methylbutyric_acid = 10.0
+hexanoic_acid = 34.0
+octanoic_acid = 8.0
+3_methylbutanal = 0.45
+2_methylbutanal = 0.25
+methional = 0.04
+methanethiol = 0.005
+delta_decalactone = 4.8
+delta_dodecalactone = 6.8
+ethyl_butyrate = 0.28
+ethyl_hexanoate = 0.14
+2_phenylethanol = 0.6
+3_methyl_1_butanol = 0.6
+
+[strains.streptococcus_thermophilus_chcc4895]
+t_min = 12.0
+t_opt = 42.0
+t_max = 52.0
+ph_min = 4.70
+ph_opt = 6.60
+ph_max = 8.50
+aw_min = 0.955
+aw_opt = 0.995
+v_max_lactose = 8.0
+ks_lactose = 2.5
+v_max_lactate = 0.0
+ks_lactate = 5.0
+v_max_o2 = 2.0
+ks_o2 = 0.02
+v_max_nh4 = 4.0
+ks_nh4 = 0.2
+v_max_citrate = 0.3
+ks_citrate = 1.5
+decay_rate_h = 0.0010
+proteolysis_rate = 0.12
+lipolysis_rate = 0.04
+[strains.streptococcus_thermophilus_chcc4895.voc_rates_ug_gdw_h]
+diacetyl = 32.0
+acetoin = 280.0
+acetic_acid = 14000.0
+butyric_acid = 2800.0
+isovaleric_acid = 450.0
+3_methylbutanal = 6.5
+2_methylpropanal = 3.5
+delta_decalactone = 80.0
+delta_dodecalactone = 75.0
+ethyl_butyrate = 4.5
+
+[strains.propionibacterium_freudenreichii_tango]
+# Warm-room Swiss propionic fermentation (lactate -> propionate + acetate + CO2)
+t_min = 7.0
+t_opt = 27.0
+t_max = 38.0
+ph_min = 4.95
+ph_opt = 6.60
+ph_max = 8.20
+aw_min = 0.950
+aw_opt = 0.995
+v_max_lactose = 0.0   # consumes lactate once primary acidification finishes
+ks_lactose = 5.0
+v_max_lactate = 12.0
+ks_lactate = 4.0
+v_max_o2 = 0.5
+ks_o2 = 0.05
+v_max_nh4 = 2.0
+ks_nh4 = 0.2
+v_max_citrate = 0.5
+ks_citrate = 1.0
+decay_rate_h = 0.0005
+proteolysis_rate = 0.20
+lipolysis_rate = 0.10
+[strains.propionibacterium_freudenreichii_tango.voc_rates_ug_gdw_h]
+# Propionic and acetic acids are produced mechanistically in Layer A Wood-Werkman dFBA!
+butyric_acid = 14000.0
+isovaleric_acid = 4600.0
+isobutyric_acid = 2200.0
+hexanoic_acid = 1900.0
+3_methylbutanal = 24.0
+2_methylbutanal = 14.0
+2_methylpropanal = 14.0
+methional = 1.2
+delta_decalactone = 220.0
+delta_dodecalactone = 170.0
+ethyl_butyrate = 14.0
+ethyl_hexanoate = 6.5
+2_phenylethanol = 16.0
+
+[strains.lactiplantibacillus_plantarum_tango]
+# Acid-tolerant NSLAB adjunct (Cheddar/Gouda maturation)
+t_min = 5.0
+t_opt = 32.0
+t_max = 44.0
+ph_min = 3.90
+ph_opt = 6.00
+ph_max = 8.20
+aw_min = 0.930
+aw_opt = 0.995
+v_max_lactose = 4.0
+ks_lactose = 3.0
+v_max_lactate = 0.0
+ks_lactate = 5.0
+v_max_o2 = 1.5
+ks_o2 = 0.02
+v_max_nh4 = 2.0
+ks_nh4 = 0.2
+v_max_citrate = 1.0
+ks_citrate = 1.0
+decay_rate_h = 0.0004
+proteolysis_rate = 0.28
+lipolysis_rate = 0.08
+[strains.lactiplantibacillus_plantarum_tango.voc_rates_ug_gdw_h]
+diacetyl = 18.0
+acetoin = 110.0
+acetic_acid = 3800.0
+butyric_acid = 620.0
+isovaleric_acid = 210.0
+isobutyric_acid = 90.0
+2_methylbutyric_acid = 35.0
+hexanoic_acid = 160.0
+3_methylbutanal = 1.6
+2_methylbutanal = 0.9
+methional = 0.18
+methanethiol = 0.03
+delta_decalactone = 16.0
+delta_dodecalactone = 22.0
+ethyl_butyrate = 0.8
+ethyl_hexanoate = 0.35
+2_phenylethanol = 2.2
+3_methyl_1_butanol = 1.8
+
+[strains.debaryomyces_hansenii_lu2021]
+# Halotolerant, acid-tolerant aerobic rind yeast (Stage 1 deacidifier)
+t_min = 2.0
+t_opt = 22.0
+t_max = 34.0
+ph_min = 3.80
+ph_opt = 5.80
+ph_max = 8.50
+aw_min = 0.840
+aw_opt = 0.985
+v_max_lactose = 0.0
+ks_lactose = 5.0
+v_max_lactate = 16.0
+ks_lactate = 3.0
+v_max_o2 = 28.0
+ks_o2 = 0.015
+v_max_nh4 = 3.0
+ks_nh4 = 0.2
+v_max_citrate = 1.0
+ks_citrate = 1.0
+decay_rate_h = 0.0005
+proteolysis_rate = 0.22
+lipolysis_rate = 0.12
+[strains.debaryomyces_hansenii_lu2021.voc_rates_ug_gdw_h]
+2_phenylethanol = 65.0
+3_methyl_1_butanol = 50.0
+phenylacetaldehyde = 9.0
+3_methylbutanal = 11.0
+isovaleric_acid = 1800.0
+isobutyric_acid = 700.0
+butyric_acid = 2200.0
+ethyl_butyrate = 12.0
+ethyl_hexanoate = 6.0
+methional = 3.5
+dimethyl_disulfide = 6.0
+dimethyl_trisulfide = 1.6
+
+[strains.geotrichum_candidum_lu2021]
+# Rapid surface deacidifier yeast/mold for bloomy and washed rinds
+t_min = 3.0
+t_opt = 24.0
+t_max = 35.0
+ph_min = 3.90
+ph_opt = 5.80
+ph_max = 8.20
+aw_min = 0.935
+aw_opt = 0.990
+v_max_lactose = 0.0
+ks_lactose = 5.0
+v_max_lactate = 18.0
+ks_lactate = 3.0
+v_max_o2 = 30.0
+ks_o2 = 0.015
+v_max_nh4 = 4.0
+ks_nh4 = 0.2
+v_max_citrate = 1.0
+ks_citrate = 1.0
+decay_rate_h = 0.0005
+proteolysis_rate = 0.35
+lipolysis_rate = 0.22
+[strains.geotrichum_candidum_lu2021.voc_rates_ug_gdw_h]
+2_phenylethanol = 120.0
+3_methyl_1_butanol = 65.0
+phenylacetaldehyde = 16.0
+3_methylbutanal = 15.0
+isovaleric_acid = 2800.0
+isobutyric_acid = 1100.0
+2_methylbutyric_acid = 900.0
+butyric_acid = 3200.0
+hexanoic_acid = 1800.0
+methional = 2.5
+methanethiol = 1.5
+dimethyl_disulfide = 8.0
+dimethyl_trisulfide = 2.5
+dimethyl_sulfide = 2.0
+1_octen_3_ol = 22.0
+
+[strains.brevibacterium_linens_smq1335]
+# Acid-sensitive, obligate aerobic, halotolerant washed-rind smear bacterium (Stage 2)
+t_min = 4.0
+t_opt = 23.0
+t_max = 35.0
+ph_min = 5.75   # Strongly suppressed below pH 5.75 until yeast deacidifies rind!
+ph_opt = 7.00
+ph_max = 8.80
+aw_min = 0.860
+aw_opt = 0.985
+v_max_lactose = 0.0
+ks_lactose = 5.0
+v_max_lactate = 6.0
+ks_lactate = 4.0
+v_max_o2 = 22.0
+ks_o2 = 0.02
+v_max_nh4 = 2.0
+ks_nh4 = 0.2
+v_max_citrate = 0.5
+ks_citrate = 1.0
+decay_rate_h = 0.0004
+proteolysis_rate = 0.60
+lipolysis_rate = 0.16
+[strains.brevibacterium_linens_smq1335.voc_rates_ug_gdw_h]
+methanethiol = 115.0
+dimethyl_sulfide = 75.0
+dimethyl_disulfide = 230.0
+dimethyl_trisulfide = 62.0
+methional = 38.0
+isovaleric_acid = 22000.0
+isobutyric_acid = 8500.0
+2_methylbutyric_acid = 7500.0
+butyric_acid = 16000.0
+3_methylbutanal = 48.0
+3_methyl_1_butanol = 160.0
+2_phenylethanol = 220.0
+phenylacetaldehyde = 36.0
+indole = 55.0
+skatole = 8.5
+2_heptanone = 90.0
+
+[strains.brevibacterium_linens_bs258]
+t_min = 4.0
+t_opt = 23.0
+t_max = 35.0
+ph_min = 5.75
+ph_opt = 7.00
+ph_max = 8.80
+aw_min = 0.860
+aw_opt = 0.985
+v_max_lactose = 0.0
+ks_lactose = 5.0
+v_max_lactate = 6.0
+ks_lactate = 4.0
+v_max_o2 = 22.0
+ks_o2 = 0.02
+v_max_nh4 = 2.0
+ks_nh4 = 0.2
+v_max_citrate = 0.5
+ks_citrate = 1.0
+decay_rate_h = 0.0004
+proteolysis_rate = 0.55
+lipolysis_rate = 0.15
+[strains.brevibacterium_linens_bs258.voc_rates_ug_gdw_h]
+methanethiol = 100.0
+dimethyl_sulfide = 65.0
+dimethyl_disulfide = 200.0
+dimethyl_trisulfide = 54.0
+methional = 32.0
+isovaleric_acid = 20000.0
+isobutyric_acid = 8000.0
+2_methylbutyric_acid = 6500.0
+indole = 45.0
+skatole = 7.0
+
+[strains.staphylococcus_xylosus_hkuopl8]
+t_min = 6.0
+t_opt = 28.0
+t_max = 40.0
+ph_min = 5.10
+ph_opt = 6.80
+ph_max = 8.80
+aw_min = 0.860
+aw_opt = 0.985
+v_max_lactose = 3.0
+ks_lactose = 3.0
+v_max_lactate = 4.0
+ks_lactate = 4.0
+v_max_o2 = 15.0
+ks_o2 = 0.02
+v_max_nh4 = 2.0
+ks_nh4 = 0.2
+v_max_citrate = 0.5
+ks_citrate = 1.0
+decay_rate_h = 0.0005
+proteolysis_rate = 0.30
+lipolysis_rate = 0.15
+[strains.staphylococcus_xylosus_hkuopl8.voc_rates_ug_gdw_h]
+isovaleric_acid = 8000.0
+2_methylbutyric_acid = 3500.0
+3_methylbutanal = 25.0
+diacetyl = 30.0
+indole = 12.0
+methanethiol = 12.0
+dimethyl_disulfide = 24.0
+
+[strains.penicillium_roqueforti_sysbio]
+# Blue-cheese internal vein mold: intense lipolysis -> methyl ketones + secondary alcohols + FFAs
+t_min = 2.0
+t_opt = 22.0
+t_max = 33.0
+ph_min = 3.80
+ph_opt = 5.80
+ph_max = 8.50
+aw_min = 0.890
+aw_opt = 0.990
+v_max_lactose = 0.0
+ks_lactose = 5.0
+v_max_lactate = 10.0
+ks_lactate = 4.0
+v_max_o2 = 18.0
+ks_o2 = 0.015
+v_max_nh4 = 3.0
+ks_nh4 = 0.2
+v_max_citrate = 0.5
+ks_citrate = 1.0
+decay_rate_h = 0.0004
+proteolysis_rate = 0.32
+lipolysis_rate = 0.85
+[strains.penicillium_roqueforti_sysbio.voc_rates_ug_gdw_h]
+2_heptanone = 2600.0
+2_nonanone = 2100.0
+2_pentanone = 820.0
+2_undecanone = 360.0
+2_heptanol = 280.0
+2_nonanol = 200.0
+1_octen_3_ol = 18.0
+butyric_acid = 28000.0
+hexanoic_acid = 21000.0
+octanoic_acid = 16000.0
+isovaleric_acid = 2400.0
+ethyl_butyrate = 35.0
+ethyl_hexanoate = 26.0
+3_methyl_1_butanol = 52.0
+2_phenylethanol = 32.0
+delta_decalactone = 95.0
+
+[strains.penicillium_camemberti_sysbio]
+# Bloomy-rind white mold: 1-octen-3-ol mushroom signature + moderate methyl ketones + floral alcohols
+t_min = 3.0
+t_opt = 22.0
+t_max = 32.0
+ph_min = 4.00
+ph_opt = 6.00
+ph_max = 8.50
+aw_min = 0.910
+aw_opt = 0.990
+v_max_lactose = 0.0
+ks_lactose = 5.0
+v_max_lactate = 12.0
+ks_lactate = 4.0
+v_max_o2 = 22.0
+ks_o2 = 0.015
+v_max_nh4 = 3.0
+ks_nh4 = 0.2
+v_max_citrate = 0.5
+ks_citrate = 1.0
+decay_rate_h = 0.0004
+proteolysis_rate = 0.45
+lipolysis_rate = 0.50
+[strains.penicillium_camemberti_sysbio.voc_rates_ug_gdw_h]
+1_octen_3_ol = 580.0
+2_nonanone = 1400.0
+2_heptanone = 900.0
+2_undecanone = 220.0
+2_phenylethanol = 950.0
+phenylacetaldehyde = 120.0
+3_methylbutanal = 85.0
+3_methyl_1_butanol = 320.0
+methional = 18.0
+dimethyl_trisulfide = 6.0
+dimethyl_disulfide = 10.0
+butyric_acid = 32000.0
+hexanoic_acid = 25000.0
+octanoic_acid = 20000.0
+isovaleric_acid = 16000.0
+delta_decalactone = 750.0

@@ -1,0 +1,441 @@
+# AlphaCheese Base Milk Medium: milk_plus (V0.2)
+#
+# Derived from Chrats-Melkonian/mi_cheese milk.tsv (MIT license, 78 compounds)
+# plus 5 verified essential auxotrophy additions {arg__L, cys__L, met__L, ncam, nmn}.
+#
+# Role classification controls dFBA exchange bounds:
+#   - inorganic: non-limiting bulk mineral ions/water (lb = -1000 mmol/gDW/h)
+#   - trace_mineral: trace transition metals capped at -0.05 mmol/gDW/h (prevents
+#     unphysical anaerobic Fe3+->Fe2+ respiration while exceeding biomass demand ~10x)
+#   - dynamic_solute: dynamically coupled to the 1D spatial grid concentrations
+#   - amino_acid: realistic milk/curd proteolysis cap (-0.35 paste / -1.2 rind)
+#   - vitamin_cofactor: trace milk vitamins/nucleobases (-0.05 to -0.10 mmol/gDW/h)
+#   - blocked_sugar: zeroed in fresh milk so starters ferment lactose
+
+[metadata]
+source_url = "https://raw.githubusercontent.com/Chrats-Melkonian/mi_cheese/main/data/Models/data/milk.tsv"
+source_sha256 = "516d4ee04607715b42ad9285d277936dab8f3ecdc0b0c71572da9357855c3091"
+license = "MIT (mi_cheese)"
+total_compounds = 83
+
+[defaults]
+inorganic_lb = -1000.0
+trace_mineral_lb = -0.05
+amino_acid_paste_lb = -0.35
+amino_acid_rind_lb = -1.2
+vitamin_cofactor_lb = -0.10
+
+[compounds.ac]
+name = "Acetate"
+role = "dynamic_solute"
+default_lb = 0.0
+
+[compounds.ade]
+name = "Adenine"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.ala__L]
+name = "L-Alanine"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.arach]
+name = "arachidic acid"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.arachd]
+name = "arachidonic acid"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.arg__L]
+name = "L-Arginine (milk_plus addition)"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.asn__L]
+name = "L-Asparagine"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.asp__L]
+name = "L-Aspartate"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.btn]
+name = "Biotin"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.but]
+name = "Butyrate"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.ca2]
+name = "Ca2+"
+role = "inorganic"
+default_lb = -1000.0
+
+[compounds.caproic]
+name = "Caproic acid"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.cbl1]
+name = "Vitamin B12"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.cit]
+name = "Citrate"
+role = "dynamic_solute"
+default_lb = 0.0
+
+[compounds.cl]
+name = "Cl-"
+role = "inorganic"
+default_lb = -1000.0
+
+[compounds.co2]
+name = "CO2"
+role = "dynamic_solute"
+default_lb = 0.0
+
+[compounds.cobalt2]
+name = "Co2+"
+role = "trace_mineral"
+default_lb = -0.05
+
+[compounds.cu2]
+name = "Cu2+"
+role = "trace_mineral"
+default_lb = -0.05
+
+[compounds.cys__L]
+name = "L-Cysteine (milk_plus addition)"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.dca]
+name = "decanoate"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.ddca]
+name = "dodecanoate"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.fe2]
+name = "Fe2+"
+role = "trace_mineral"
+default_lb = -0.05
+
+[compounds.fe3]
+name = "Fe3+"
+role = "trace_mineral"
+default_lb = -0.05
+
+[compounds.fol]
+name = "Folate"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.for]
+name = "Formate"
+role = "blocked_sugar"
+default_lb = 0.0
+
+[compounds.gal]
+name = "D-Galactose"
+role = "blocked_sugar"
+default_lb = 0.0
+
+[compounds.gal_bD]
+name = "Beta D-Galactose"
+role = "blocked_sugar"
+default_lb = 0.0
+
+[compounds.glc__D]
+name = "D-Glucose"
+role = "blocked_sugar"
+default_lb = 0.0
+
+[compounds.gln__L]
+name = "L-Glutamine"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.glu__L]
+name = "L-Glutamate"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.gly]
+name = "Glycine"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.gua]
+name = "Guanine"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.h]
+name = "H+"
+role = "inorganic"
+default_lb = -1000.0
+
+[compounds.h2o]
+name = "H2O"
+role = "inorganic"
+default_lb = -1000.0
+
+[compounds.hdca]
+name = "hexadecanoate"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.hdcea]
+name = "hexadecanoate (n-C16:1)"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.his__L]
+name = "L-Histidine"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.ile__L]
+name = "L-Isoleucine"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.ins]
+name = "Inosine"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.k]
+name = "K+"
+role = "inorganic"
+default_lb = -1000.0
+
+[compounds.lac__D]
+name = "D-Lactate"
+role = "dynamic_solute"
+default_lb = 0.0
+
+[compounds.lac__L]
+name = "L-Lactate"
+role = "dynamic_solute"
+default_lb = 0.0
+
+[compounds.lcts]
+name = "Lactose"
+role = "dynamic_solute"
+default_lb = 0.0
+
+[compounds.leu__L]
+name = "L-Leucine"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.lnlc]
+name = "linoleic acid"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.lys__L]
+name = "L-Lysine"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.met__L]
+name = "L-Methionine (milk_plus addition)"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.mg2]
+name = "Mg"
+role = "inorganic"
+default_lb = -1000.0
+
+[compounds.mn2]
+name = "Mn2+"
+role = "trace_mineral"
+default_lb = -0.05
+
+[compounds.mobd]
+name = "Molybdate"
+role = "trace_mineral"
+default_lb = -0.05
+
+[compounds.na1]
+name = "Na+"
+role = "inorganic"
+default_lb = -1000.0
+
+[compounds.nac]
+name = "Isonicotinic acid"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.ncam]
+name = "Nicotinamide (milk_plus addition)"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.nh4]
+name = "Ammonium"
+role = "dynamic_solute"
+default_lb = 0.0
+
+[compounds.ni2]
+name = "Ni2+"
+role = "trace_mineral"
+default_lb = -0.05
+
+[compounds.nmn]
+name = "Nicotinamide mononucleotide (milk_plus addition for L. plantarum)"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.o2]
+name = "O2"
+role = "dynamic_solute"
+default_lb = 0.0
+
+[compounds.ocdca]
+name = "octadecanoate"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.ocdcea]
+name = "octadecanoate (n-C18:1)"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.octa]
+name = "octanoate"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.orn]
+name = "Ornithine"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.oxa]
+name = "Oxalate"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.peamn]
+name = "Phylethylamine"
+role = "blocked_sugar"
+default_lb = 0.0
+
+[compounds.phe__L]
+name = "L-Phenylalanine"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.pi]
+name = "Phosphate"
+role = "inorganic"
+default_lb = -1000.0
+
+[compounds.pnto__R]
+name = "(R)-Pantothenate"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.pro__L]
+name = "L-Proline"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.ptdca]
+name = "Pentadecanoate"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.pydx]
+name = "Pyridoxal"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.ribflv]
+name = "Riboflavin"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.ser__L]
+name = "L-Serine"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.so4]
+name = "Sulfate"
+role = "inorganic"
+default_lb = -1000.0
+
+[compounds.thm]
+name = "Thiamin"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.thr__L]
+name = "L-Threonine"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.thymd]
+name = "Thymidine"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.trp__L]
+name = "tryptophan"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.ttdca]
+name = "tetradecanoate"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.ttdcea]
+name = "Tetradecenoate (n-C14:1)"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.tyr__L]
+name = "L-Tyrosine"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.ura]
+name = "Uracil"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.val__L]
+name = "L-Valine"
+role = "amino_acid"
+default_lb = -0.35
+
+[compounds.xan]
+name = "Xanthine"
+role = "vitamin_cofactor"
+default_lb = -0.1
+
+[compounds.zn2]
+name = "Zn2+"
+role = "trace_mineral"
+default_lb = -0.05

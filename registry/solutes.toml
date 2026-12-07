@@ -1,0 +1,107 @@
+# Diffusible Macro-Solutes in 1D Cheese Curd/Rind Spatial Domain (V0.2)
+#
+# All concentrations are in mM (mmol / L aqueous curd phase).
+# Effective curd diffusion coefficients D_eff_20C are in m^2 / s (typically ~0.25-0.45x
+# pure water diffusivity due to casein/fat tortuosity; Fox et al., Fundamentals of Cheese Science).
+# Temperature scaling uses Stokes-Einstein approximation: D(T) = D_20C * (T_K / 293.15) * (mu_20 / mu_T).
+
+[solutes.lactose]
+name = "Lactose"
+mnxm_id = "MNXM362"
+bigg_id = "lcts"
+mw_g_mol = 342.30
+d_eff_20c_m2_s = 1.6e-10
+default_init_mM = 135.0   # ~4.6% w/w lactose in fresh bovine milk/curd aqueous phase
+surface_bc = "neumann"    # non-volatile
+charge_type = "neutral"
+
+[solutes.lactate]
+name = "L-Lactate"
+mnxm_id = "MNXM179"
+bigg_id = "lac__L"
+mw_g_mol = 90.08
+d_eff_20c_m2_s = 3.2e-10
+default_init_mM = 1.5     # slight native/pre-ripening lactate
+surface_bc = "neumann"    # non-volatile
+charge_type = "weak_acid"
+pka = 3.86
+
+[solutes.o2]
+name = "Dissolved Oxygen"
+mnxm_id = "MNXM4"
+bigg_id = "o2"
+mw_g_mol = 32.00
+d_eff_20c_m2_s = 7.5e-10
+default_init_mM = 0.05    # rapidly depleted in curd paste; aerated at surface
+surface_bc = "robin_gas"
+c_eq_air_mM = 0.27        # ~0.27 mM O2 in equilibrium with 21% O2 air at 12-15 C
+k_mass_transfer_m_s = 8.0e-5  # moist rind air-water film transfer (D_O2_w / ~25 um film)
+charge_type = "neutral"
+
+[solutes.co2]
+name = "Dissolved Carbon Dioxide"
+mnxm_id = "MNXM13"
+bigg_id = "co2"
+mw_g_mol = 44.01
+d_eff_20c_m2_s = 6.0e-10
+default_init_mM = 0.5
+surface_bc = "robin_gas"
+c_eq_air_mM = 0.02
+k_mass_transfer_m_s = 1.5e-5
+charge_type = "neutral"
+
+[solutes.nh4]
+name = "Total Ammoniacal Nitrogen (NH4+ + NH3)"
+mnxm_id = "MNXM15"
+bigg_id = "nh4"
+mw_g_mol = 18.04
+d_eff_20c_m2_s = 5.5e-10
+default_init_mM = 1.5     # baseline NPN ammonium in milk
+surface_bc = "robin_nh3"  # volatile only as pH-speciated neutral NH3
+c_eq_air_mM = 0.0
+k_mass_transfer_m_s = 8.0e-6
+charge_type = "weak_base"
+pka_25c = 9.25
+
+[solutes.propionate]
+name = "Propionate"
+mnxm_id = "MNXM356"
+bigg_id = "ppa"
+mw_g_mol = 74.08
+d_eff_20c_m2_s = 3.0e-10
+default_init_mM = 0.0
+surface_bc = "neumann"
+charge_type = "weak_acid"
+pka = 4.87
+
+[solutes.acetate]
+name = "Acetate"
+mnxm_id = "MNXM26"
+bigg_id = "ac"
+mw_g_mol = 60.05
+d_eff_20c_m2_s = 3.5e-10
+default_init_mM = 0.2
+surface_bc = "neumann"
+charge_type = "weak_acid"
+pka = 4.76
+
+[solutes.citrate]
+name = "Citrate"
+mnxm_id = "MNXM131"
+bigg_id = "cit"
+mw_g_mol = 192.12
+d_eff_20c_m2_s = 2.0e-10
+default_init_mM = 9.0     # ~1.7 g/L citrate in bovine milk
+surface_bc = "neumann"
+charge_type = "weak_acid"
+pka = 4.76                # effective cheese-pH dissociation (pKa2=4.76, pKa3=6.40)
+
+[solutes.nacl]
+name = "Sodium Chloride (Salt in Moisture)"
+mnxm_id = "MNXM27"
+bigg_id = "na1"
+mw_g_mol = 58.44
+d_eff_20c_m2_s = 2.3e-10  # classic NaCl diffusion in cheese curd (~2.0-2.5e-10 m^2/s)
+default_init_mM = 20.0    # ~0.12% baseline milk salts before brining/dry-salting
+surface_bc = "brine_or_neumann"
+charge_type = "neutral"
