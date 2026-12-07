@@ -90,15 +90,15 @@
   :seed 42
   :display-name "Savory-Bloomy Log (G. candidum + P. camemberti + S. xylosus)"
   (geometry log :diameter 50mm :length 165mm)
-  curd-soft
+  (substrate :lactose 88mM :citrate 9mM :moisture 0.52 :fat 0.24)
   (consortium
-    (strain lactococcus-lactis-inf517      :at :paste   :init 0.05g-dw/L)
-    (strain geotrichum-candidum-lu2021     :at :surface :init 0.012g-dw/L)
-    (strain penicillium-camemberti-sysbio  :at :surface :init 0.05g-dw/L)
-    (strain staphylococcus-xylosus-hkuopl8 :at :surface :init 0.02g-dw/L))
+    (strain lactococcus-lactis-inf517      :at :paste   :init 0.08g-dw/L)
+    (strain geotrichum-candidum-lu2021     :at :surface :init 0.008g-dw/L)
+    (strain penicillium-camemberti-sysbio  :at :surface :init 0.04g-dw/L)
+    (strain staphylococcus-xylosus-hkuopl8 :at :surface :init 0.015g-dw/L))
   (schedule
-    (stage acidification :for 24h :temp 28C :rh 90% :max-dt 0.5h)
-    (stage salting       :for 6h  :temp 12C :rh 92% :brine 5.5% :max-dt 1h)
+    (stage acidification :for 24h :temp 28C :rh 92% :max-dt 0.5h)
+    (stage salting       :for 8h  :temp 12C :rh 92% :brine 6.5% :max-dt 1h)
     (stage log-cellar    :for 32d :temp 12C :rh 92% :max-dt 5h))
   guards-standard)
 
@@ -139,13 +139,13 @@
   (geometry brick :length 105mm :width 105mm :height 36mm)
   curd-semi-hard
   (consortium
-    (strain lactococcus-lactis-inf517           :at :paste   :init 0.05g-dw/L)
+    (strain lactococcus-lactis-inf517           :at :paste   :init 0.07g-dw/L)
     (strain lactiplantibacillus-plantarum-tango :at :paste   :init 0.025g-dw/L)
     (strain saccharomyces-cerevisiae-yeast9     :at :surface :init 0.025g-dw/L)
     (strain debaryomyces-hansenii-lu2021        :at :surface :init 0.02g-dw/L)
     (strain staphylococcus-xylosus-hkuopl8      :at :surface :init 0.02g-dw/L))
   (schedule
-    (stage acidification :for 24h :temp 30C :rh 88% :max-dt 0.5h)
+    (stage acidification :for 24h :temp 30C :rh 90% :max-dt 0.5h)
     (stage brining       :for 8h  :temp 13C :rh 90% :brine 7.5% :max-dt 1h)
     (stage cider-aging   :for 42d :temp 13C :rh 92% :wash (every 5d (brine 4%)) :max-dt 6h))
   guards-standard)

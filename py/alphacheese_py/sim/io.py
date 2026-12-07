@@ -126,6 +126,8 @@ def write_simulation_artifacts(
                 "nh3_ppmv": round(aroma.defects.nh3_ppmv, 4),
                 "nh3_oav": round(aroma.defects.nh3_oav, 4),
                 "h2s_ppmv": round(aroma.defects.h2s_ppmv, 6),
+                "voc_overload_penalty": round(aroma.defects.voc_overload_penalty, 4),
+                "overloaded_odorants": list(aroma.defects.overloaded_odorants),
                 "total_defect_penalty": round(aroma.defects.total_defect_penalty, 4),
             },
             "top_contributors": [

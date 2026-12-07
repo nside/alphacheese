@@ -27,21 +27,21 @@
   :expected-family "gouda_cheddar"
   :display-name "Quebec Squeaky Poutine Cheese Curds (Fromage en Grains, 24h Fresh)"
   (geometry sphere :diameter 18mm)
-  (substrate :lactose 34mM :citrate 9mM :moisture 0.46 :fat 0.31 :nacl 0.0%)
+  (substrate :lactose 92mM :citrate 9mM :moisture 0.47 :fat 0.31 :nacl 0.0%)
   (consortium
     ;; Classic mesophilic Cheddar starter pair + light thermophilic booster for 38.5 C scald
-    (strain lactococcus-lactis-inf517           :at :paste :init 0.05g-dw/L)
-    (strain lactococcus-lactis-chcc10675        :at :paste :init 0.04g-dw/L)
-    (strain streptococcus-thermophilus-chcc4895 :at :paste :init 0.02g-dw/L))
+    (strain lactococcus-lactis-inf517           :at :paste :init 0.25g-dw/L)
+    (strain lactococcus-lactis-chcc10675        :at :paste :init 0.20g-dw/L)
+    (strain streptococcus-thermophilus-chcc4895 :at :paste :init 0.10g-dw/L))
   (schedule
     ;; 1. Scald / cook curds in whey from rennet set (32 C -> 38.5 C)
     (stage scald-and-cook      :for 2.5h :temp (ramp 32C 38.5C :over 1.5h) :rh 95% :max-dt 0.25h)
     ;; 2. Warm cheddaring (slab stacking to align casein fibers & drive pH toward ~5.25)
-    (stage cheddaring          :for 3.5h :temp 36.5C :rh 95% :max-dt 0.25h)
+    (stage cheddaring          :for 5.0h :temp 36.5C :rh 95% :max-dt 0.25h)
     ;; 3. Milling into ~18 mm spherical nuggets + salting while cooling toward room temperature
-    (stage milling-and-salting :for 2h   :temp (ramp 35C 22C :over 2h) :rh 92% :brine 4.5% :max-dt 0.25h)
+    (stage milling-and-salting :for 2h   :temp (ramp 35C 23C :over 2h) :rh 92% :brine 4.5% :max-dt 0.25h)
     ;; 4. Room-temperature Quebec depanneur counter hold (24h total fresh squeak window)
-    (stage counter-bag-fresh   :for 16h  :temp 20C :rh 90% :max-dt 0.5h))
+    (stage counter-bag-fresh   :for 14.5h :temp 22C :rh 90% :max-dt 0.5h))
   guards-poutine-curds)
 
 ;; 2x2 sweep exploring curd nugget diameter x salting strength on 24h squeak pH & fresh aroma

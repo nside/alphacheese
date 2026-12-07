@@ -63,7 +63,7 @@ class RecipeSpec:
     geometry: GeometrySpec
     cultures: list[CultureSpec]
     stages: list[StageSpec]
-    init_lactose_mM: float = 38.0  # pressed curd aqueous lactose (~1.3% w/w)
+    init_lactose_mM: float = 95.0  # pressed curd aqueous lactose (~3.2% aq -> ~350 mM lactate)
     init_citrate_mM: float = 9.0
     init_moisture: float = 0.48
     fat_fraction: float = 0.30
@@ -354,7 +354,7 @@ def recipe_acidification_24h() -> RecipeSpec:
                 name="acidification", duration_h=24.0, temp_c=30.0, rh_percent=88.0, max_dt_h=0.5
             ),
         ],
-        init_lactose_mM=34.0,
+        init_lactose_mM=92.0,
         init_moisture=0.48,
         fat_fraction=0.30,
     )
@@ -386,7 +386,7 @@ def recipe_rind_succession(total_days: float = 45.0) -> RecipeSpec:
                 duration_h=12.0,
                 temp_c=14.0,
                 rh_percent=92.0,
-                brine_nacl_mM=1400.0,
+                brine_nacl_mM=1750.0,
                 max_dt_h=1.0,
             ),
             StageSpec(
@@ -397,7 +397,7 @@ def recipe_rind_succession(total_days: float = 45.0) -> RecipeSpec:
                 max_dt_h=4.0,
             ),
         ],
-        init_lactose_mM=34.0,
+        init_lactose_mM=90.0,
         init_moisture=0.50,
         fat_fraction=0.27,
     )
@@ -411,30 +411,30 @@ def recipe_gouda_cheddar(total_days: float = 60.0) -> RecipeSpec:
         expected_family="gouda_cheddar",
         geometry=GeometrySpec(half_thickness_mm=30.0, n_shells=10, surface_dz_mm=0.25),
         cultures=[
-            CultureSpec("lactococcus_lactis_inf517", zone="paste", inoculum_gdw_l=0.05),
+            CultureSpec("lactococcus_lactis_inf517", zone="paste", inoculum_gdw_l=0.08),
             CultureSpec("lactiplantibacillus_plantarum_tango", zone="paste", inoculum_gdw_l=0.02),
         ],
         stages=[
             StageSpec(
-                name="acidification", duration_h=24.0, temp_c=30.0, rh_percent=85.0, max_dt_h=0.5
+                name="acidification", duration_h=24.0, temp_c=30.0, rh_percent=90.0, max_dt_h=0.5
             ),
             StageSpec(
                 name="brining",
-                duration_h=12.0,
+                duration_h=36.0,
                 temp_c=12.0,
                 rh_percent=85.0,
-                brine_nacl_mM=1200.0,
+                brine_nacl_mM=3600.0,
                 max_dt_h=1.0,
             ),
             StageSpec(
                 name="aging",
-                duration_h=total_days * 24.0 - 36.0,
+                duration_h=max(24.0, total_days * 24.0 - 60.0),
                 temp_c=12.0,
                 rh_percent=85.0,
                 max_dt_h=6.0,
             ),
         ],
-        init_lactose_mM=34.0,
+        init_lactose_mM=92.0,
         init_moisture=0.42,
         fat_fraction=0.31,
     )
@@ -448,22 +448,22 @@ def recipe_swiss_emmental(total_days: float = 60.0) -> RecipeSpec:
         expected_family="swiss",
         geometry=GeometrySpec(half_thickness_mm=35.0, n_shells=10, surface_dz_mm=0.25),
         cultures=[
-            CultureSpec("lactococcus_lactis_inf517", zone="paste", inoculum_gdw_l=0.04),
-            CultureSpec("streptococcus_thermophilus_chcc4895", zone="paste", inoculum_gdw_l=0.03),
+            CultureSpec("lactococcus_lactis_inf517", zone="paste", inoculum_gdw_l=0.11),
+            CultureSpec("streptococcus_thermophilus_chcc4895", zone="paste", inoculum_gdw_l=0.05),
             CultureSpec(
-                "propionibacterium_freudenreichii_tango", zone="paste", inoculum_gdw_l=0.03
+                "propionibacterium_freudenreichii_tango", zone="paste", inoculum_gdw_l=0.14
             ),
         ],
         stages=[
             StageSpec(
-                name="acidification", duration_h=24.0, temp_c=34.0, rh_percent=85.0, max_dt_h=0.5
+                name="acidification", duration_h=24.0, temp_c=33.0, rh_percent=90.0, max_dt_h=0.5
             ),
             StageSpec(
                 name="pre_ripening_brine",
-                duration_h=12.0,
+                duration_h=18.0,
                 temp_c=12.0,
                 rh_percent=85.0,
-                brine_nacl_mM=800.0,
+                brine_nacl_mM=1900.0,
                 max_dt_h=1.0,
             ),
             StageSpec(
@@ -471,21 +471,21 @@ def recipe_swiss_emmental(total_days: float = 60.0) -> RecipeSpec:
             ),
             StageSpec(
                 name="warm_room_eyes",
-                duration_h=28.0 * 24.0,
-                temp_c=23.0,
+                duration_h=30.0 * 24.0,
+                temp_c=24.5,
                 rh_percent=84.0,
                 max_dt_h=6.0,
             ),
             StageSpec(
                 name="cold_cellar",
-                duration_h=max(24.0, total_days * 24.0 - 36.0 - 38.0 * 24.0),
+                duration_h=max(24.0, total_days * 24.0 - 42.0 - 40.0 * 24.0),
                 temp_c=11.0,
                 rh_percent=84.0,
                 max_dt_h=6.0,
             ),
         ],
-        init_lactose_mM=34.0,
-        init_moisture=0.40,
+        init_lactose_mM=80.0,
+        init_moisture=0.44,
         fat_fraction=0.30,
     )
 
@@ -522,7 +522,7 @@ def recipe_blue_roquefort(total_days: float = 60.0) -> RecipeSpec:
                 max_dt_h=6.0,
             ),
         ],
-        init_lactose_mM=34.0,
+        init_lactose_mM=90.0,
         init_moisture=0.45,
         fat_fraction=0.31,
     )
@@ -561,7 +561,7 @@ def recipe_washed_rind(total_days: float = 60.0) -> RecipeSpec:
                 max_dt_h=5.0,
             ),
         ],
-        init_lactose_mM=34.0,
+        init_lactose_mM=90.0,
         init_moisture=0.50,
         fat_fraction=0.27,
     )
@@ -575,7 +575,7 @@ def recipe_bloomy_camembert(total_days: float = 45.0) -> RecipeSpec:
         expected_family="bloomy_rind",
         geometry=GeometrySpec(half_thickness_mm=16.0, n_shells=10, surface_dz_mm=0.25),
         cultures=[
-            CultureSpec("lactococcus_lactis_inf517", zone="paste", inoculum_gdw_l=0.05),
+            CultureSpec("lactococcus_lactis_inf517", zone="paste", inoculum_gdw_l=0.08),
             CultureSpec("geotrichum_candidum_lu2021", zone="surface", inoculum_gdw_l=0.008),
             CultureSpec("penicillium_camemberti_sysbio", zone="surface", inoculum_gdw_l=0.06),
         ],
@@ -599,7 +599,7 @@ def recipe_bloomy_camembert(total_days: float = 45.0) -> RecipeSpec:
                 max_dt_h=5.0,
             ),
         ],
-        init_lactose_mM=34.0,
+        init_lactose_mM=85.0,
         init_moisture=0.52,
         fat_fraction=0.24,
     )

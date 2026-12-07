@@ -29,6 +29,8 @@ from cobra.io import read_sbml_model
 from alphacheese_py.ingest.downloader import download_strain_sbml, load_allowlist
 from alphacheese_py.paths import compiled_dir, registry_dir
 
+COMPILER_VERSION = "0.2"
+
 # Cross-version MetaNetX canonicalization (v2/v3 CarveMe -> canonical v4/BiGG/Yeast9 IDs)
 MNXM_CANONICAL_SYNONYMS: dict[str, str] = {
     "MNXM84": "MNXM15",  # NH4+ / NH3 (CarveMe MNXM84 -> MNXM15)
@@ -43,6 +45,7 @@ MNXM_CANONICAL_SYNONYMS: dict[str, str] = {
     "MNXM1104834": "MNXM356",  # Propionate (verified from freudenreichii ppa_c: MNXM356)
     "MNXM1107760": "MNXM131",  # Citrate
     "MNXM1108051": "MNXM652",  # Methanethiol
+    "MNXM124865": "MNXM89582",  # Hydrogen sulfide (HS- / H2S)
 }
 
 # Fallback BiGG / MetaCyc exchange metabolite ID -> canonical MNXM ID
@@ -57,6 +60,7 @@ BIGG_TO_MNXM: dict[str, str] = {
     "ac": "MNXM26",
     "cit": "MNXM131",
     "ch4s": "MNXM652",
+    "h2s": "MNXM89582",
     "diact": "MNXM1467",
     "actn__R": "MNXM664",
     "glc__D": "MNXM41",
@@ -68,6 +72,7 @@ BIGG_TO_MNXM: dict[str, str] = {
     "so4": "MNXM58",
     # Penicillium MetaCyc IDs
     "OXYGEN-MOLECULE_CCO-BOUNDARY": "MNXM4",
+    "CARBON-DIOXIDE_CCO-EXTRACELLULAR": "MNXM13",
     "AMMONIA_CCO-BOUNDARY": "MNXM15",
     "L-LACTATE_CCO-CYTOSOL": "MNXM179",
     "ALPHA-GLUCOSE_CCO-BOUNDARY": "MNXM41",
@@ -86,6 +91,12 @@ DYNAMIC_SOLUTE_BY_MNXM: dict[str, str] = {
     "MNXM356": "propionate",
     "MNXM26": "acetate",
     "MNXM131": "citrate",
+}
+
+# Volatile sulfur exchanges tracked in meta["voc_exchanges"] (Layer A -> Layer B wiring)
+VOC_EXCHANGE_BY_MNXM: dict[str, str] = {
+    "MNXM652": "methanethiol",
+    "MNXM89582": "hydrogen_sulfide",
 }
 
 
@@ -237,6 +248,49 @@ def _apply_patches(model: cobra.Model, patches: list[str]) -> list[str]:
                 if "EX_ALPHA-GLUCOSE_CCO-BOUNDARY" in model.reactions:
                     model.reactions.get_by_id("EX_ALPHA-GLUCOSE_CCO-BOUNDARY").lower_bound = 0.0
                 applied.append(patch)
+        elif patch == "add_penicillium_co2_exchange":
+            if (
+                "EX_co2_e" not in model.reactions
+                and "CARBON-DIOXIDE_CCO-EXTRACELLULAR" in model.metabolites
+            ):
+                met_co2 = model.metabolites.get_by_id("CARBON-DIOXIDE_CCO-EXTRACELLULAR")
+                met_co2.annotation["metanetx.chemical"] = "MNXM13"
+                r_co2 = Reaction(
+                    "EX_co2_e",
+                    name="CO2 exchange",
+                    lower_bound=0.0,
+                    upper_bound=1000.0,
+                )
+                r_co2.add_metabolites({met_co2: -1.0})
+                model.add_reactions([r_co2])
+                applied.append(patch)
+        elif patch == "add_klactis_lactose_uptake":
+            changed = False
+            if "s_4652[e]" in model.metabolites:
+                met_lcts = model.metabolites.get_by_id("s_4652[e]")
+                met_lcts.annotation["metanetx.chemical"] = "MNXM362"
+                if "EX_lcts_e" not in model.reactions:
+                    r_lcts = Reaction(
+                        "EX_lcts_e",
+                        name="Lactose exchange",
+                        lower_bound=0.0,
+                        upper_bound=1000.0,
+                    )
+                    r_lcts.add_metabolites({met_lcts: -1.0})
+                    model.add_reactions([r_lcts])
+                    changed = True
+            if "r_5119" in model.reactions:
+                model.reactions.get_by_id("r_5119").lower_bound = -1000.0
+                changed = True
+            if changed:
+                applied.append(patch)
+        elif patch == "set_bacterial_atpm":
+            if "ATPM" in model.reactions:
+                atpm_rxn = model.reactions.get_by_id("ATPM")
+                atpm_rxn.lower_bound = 0.50
+                if atpm_rxn.upper_bound < 0.50:
+                    atpm_rxn.upper_bound = 1000.0
+                applied.append(patch)
         else:
             raise ValueError(f"Unknown GEM patch: {patch}")
     return applied
@@ -325,10 +379,15 @@ def _live_fba_verify(
     model: cobra.Model,
     strain_cfg: dict,
     dynamic_exchanges: dict[str, int],
-) -> dict[str, float]:
-    """Run a quick live GLPK FBA check on realistic substrates to verify model viability."""
+    biomass_idx: int | None = None,
+) -> dict[str, object]:
+    """Run a quick live GLPK L1-pFBA check on realistic substrates to verify model viability."""
     model.solver = "glpk"
     saved_bounds = {idx: model.reactions[idx].bounds for idx in dynamic_exchanges.values()}
+    if biomass_idx is None:
+        biomass_idx = next(
+            i for i, r in enumerate(model.reactions) if r.objective_coefficient != 0.0
+        )
 
     try:
         role = strain_cfg["role"]
@@ -350,6 +409,14 @@ def _live_fba_verify(
             if "o2" in dynamic_exchanges:
                 model.reactions[dynamic_exchanges["o2"]].lower_bound = 0.0
             condition = "anaerobic_lactate"
+        elif role == "dairy_yeast":
+            if "lactose" in dynamic_exchanges:
+                model.reactions[dynamic_exchanges["lactose"]].lower_bound = -5.0
+            if "lactate" in dynamic_exchanges:
+                model.reactions[dynamic_exchanges["lactate"]].lower_bound = 0.0
+            if "o2" in dynamic_exchanges:
+                model.reactions[dynamic_exchanges["o2"]].lower_bound = -20.0
+            condition = "aerobic_lactose"
         else:
             # Aerobic rind/blue/yeast/smear cultures
             if "lactate" in dynamic_exchanges:
@@ -360,15 +427,21 @@ def _live_fba_verify(
                 model.reactions[dynamic_exchanges["lactose"]].lower_bound = -2.0
             condition = "aerobic_lactate_or_rind"
 
-        sol = model.optimize()
-        mu = (
-            float(sol.objective_value)
-            if sol.status == "optimal" and sol.objective_value is not None
-            else 0.0
-        )
-        result = {"condition": condition, "status": str(sol.status), "mu": round(mu, 5)}
+        try:
+            sol = cobra.flux_analysis.pfba(model)
+            status_str = str(sol.status)
+            mu = float(sol.fluxes.iloc[biomass_idx]) if sol.status == "optimal" else 0.0
+        except cobra.exceptions.OptimizationError as exc:
+            sol = None
+            status_str = f"infeasible ({exc})"
+            mu = 0.0
+        result: dict[str, object] = {
+            "condition": condition,
+            "status": status_str,
+            "mu": round(mu, 5),
+        }
         for sol_key, r_idx in dynamic_exchanges.items():
-            if sol.status == "optimal":
+            if sol is not None and sol.status == "optimal":
                 result[f"flux_{sol_key}"] = round(float(sol.fluxes.iloc[r_idx]), 4)
         return result
     finally:
@@ -381,7 +454,12 @@ def compile_strain(strain_id: str, force: bool = False) -> Path:
     out_dir = compiled_dir() / strain_id
     meta_path = out_dir / "meta.json"
     if meta_path.exists() and not force:
-        return out_dir
+        try:
+            existing_meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            existing_meta = {}
+        if existing_meta.get("compiler_version") == COMPILER_VERSION:
+            return out_dir
 
     allowlist = load_allowlist()
     milk_reg = load_milk_media_registry()
@@ -426,6 +504,7 @@ def compile_strain(strain_id: str, force: bool = False) -> Path:
     stoich_cols: list[int] = []
     stoich_vals: list[float] = []
     dynamic_exchanges: dict[str, int] = {}
+    voc_exchanges: dict[str, int] = {}
 
     for j, r in enumerate(model.reactions):
         is_ex = r.id in exchange_ids and len(r.metabolites) == 1
@@ -442,6 +521,10 @@ def compile_strain(strain_id: str, force: bool = False) -> Path:
                 # Prefer canonical EX_ / r_ exchange if duplicate exists
                 if sol_key not in dynamic_exchanges or r.id.startswith("EX_"):
                     dynamic_exchanges[sol_key] = j
+            if ex_mnxm in VOC_EXCHANGE_BY_MNXM:
+                voc_key = VOC_EXCHANGE_BY_MNXM[ex_mnxm]
+                if voc_key not in voc_exchanges or r.id.startswith("EX_"):
+                    voc_exchanges[voc_key] = j
 
         rxn_rows.append(
             {
@@ -464,7 +547,7 @@ def compile_strain(strain_id: str, force: bool = False) -> Path:
                 stoich_cols.append(j)
                 stoich_vals.append(float(coeff))
 
-    live_fba = _live_fba_verify(model, cfg, dynamic_exchanges)
+    live_fba = _live_fba_verify(model, cfg, dynamic_exchanges, biomass_idx=biomass_idx)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     pq.write_table(
@@ -481,6 +564,7 @@ def compile_strain(strain_id: str, force: bool = False) -> Path:
     pq.write_table(pa.Table.from_pylist(met_rows), out_dir / "metabolites.parquet")
 
     meta = {
+        "compiler_version": COMPILER_VERSION,
         "strain_id": strain_id,
         "species": cfg["species"],
         "strain": cfg["strain"],
@@ -504,6 +588,7 @@ def compile_strain(strain_id: str, force: bool = False) -> Path:
         "atpm_lb": atpm_lb,
         "patches_applied": patches_applied,
         "dynamic_exchanges": dynamic_exchanges,
+        "voc_exchanges": voc_exchanges,
         "live_fba_verification": live_fba,
     }
     meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")

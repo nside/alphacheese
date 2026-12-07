@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import highspy
@@ -32,6 +32,7 @@ class CompiledGEM:
     dynamic_exchanges: dict[str, int]
     is_exchange: np.ndarray
     exchange_roles_aa: np.ndarray  # mask of background AA exchanges scaled by environmental gamma
+    voc_exchanges: dict[str, int] = field(default_factory=dict)
 
 
 def load_compiled_gem(strain_id: str, base_dir: Path | None = None) -> CompiledGEM:
@@ -80,6 +81,7 @@ def load_compiled_gem(strain_id: str, base_dir: Path | None = None) -> CompiledG
         dynamic_exchanges={k: int(v) for k, v in meta["dynamic_exchanges"].items()},
         is_exchange=is_ex,
         exchange_roles_aa=aa_mask,
+        voc_exchanges={k: int(v) for k, v in meta.get("voc_exchanges", {}).items()},
     )
 
 
@@ -90,6 +92,7 @@ class FBAResult:
     feasible: bool
     atpm_deficit: float
     solve_time_s: float
+    voc_fluxes: dict[str, float] = field(default_factory=dict)
 
 
 class PersistentHighsSolver:
@@ -351,6 +354,7 @@ class PersistentHighsSolver:
                 feasible=False,
                 atpm_deficit=self.gem.atpm_lb,
                 solve_time_s=dt,
+                voc_fluxes={k: 0.0 for k in self.gem.voc_exchanges},
             )
 
         sol = h.getSolution()
@@ -373,10 +377,17 @@ class PersistentHighsSolver:
             v = float(col_val[idx]) - (float(col_val[nc]) if nc >= 0 else 0.0)
             fluxes[k] = v
 
+        voc_fluxes: dict[str, float] = {}
+        for k, idx in self.gem.voc_exchanges.items():
+            nc = int(self._neg_col[idx])
+            v = float(col_val[idx]) - (float(col_val[nc]) if nc >= 0 else 0.0)
+            voc_fluxes[k] = v
+
         return FBAResult(
             mu=mu,
             fluxes=fluxes,
             feasible=True,
             atpm_deficit=atpm_def,
             solve_time_s=dt,
+            voc_fluxes=voc_fluxes,
         )

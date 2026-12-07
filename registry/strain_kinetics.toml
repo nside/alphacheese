@@ -247,6 +247,7 @@ ethyl_hexanoate = 6.0
 methional = 3.5
 dimethyl_disulfide = 6.0
 dimethyl_trisulfide = 1.6
+hydrogen_sulfide = 0.0002
 
 [strains.geotrichum_candidum_lu2021]
 # Rapid surface deacidifier yeast/mold for bloomy and washed rinds
@@ -287,6 +288,7 @@ dimethyl_disulfide = 8.0
 dimethyl_trisulfide = 2.5
 dimethyl_sulfide = 2.0
 1_octen_3_ol = 22.0
+hydrogen_sulfide = 0.0002
 
 [strains.brevibacterium_linens_smq1335]
 # Acid-sensitive, obligate aerobic, halotolerant washed-rind smear bacterium (Stage 2)
@@ -328,6 +330,7 @@ phenylacetaldehyde = 36.0
 indole = 55.0
 skatole = 8.5
 2_heptanone = 90.0
+hydrogen_sulfide = 0.0009
 
 [strains.brevibacterium_linens_bs258]
 t_min = 4.0
@@ -362,6 +365,7 @@ isobutyric_acid = 8000.0
 2_methylbutyric_acid = 6500.0
 indole = 45.0
 skatole = 7.0
+hydrogen_sulfide = 0.0008
 
 [strains.staphylococcus_xylosus_hkuopl8]
 t_min = 6.0
@@ -393,6 +397,71 @@ diacetyl = 30.0
 indole = 12.0
 methanethiol = 12.0
 dimethyl_disulfide = 24.0
+hydrogen_sulfide = 0.0004
+
+[strains.kluyveromyces_lactis_lu2021]
+# Dairy yeast (lactose-fermenting via patched r_5119 / EX_lcts_e + aerobic lactate oxidation)
+t_min = 3.0
+t_opt = 25.0
+t_max = 37.0
+ph_min = 3.80
+ph_opt = 5.80
+ph_max = 8.20
+aw_min = 0.900
+aw_opt = 0.990
+v_max_lactose = 6.0
+ks_lactose = 3.0
+v_max_lactate = 14.0
+ks_lactate = 3.0
+v_max_o2 = 24.0
+ks_o2 = 0.015
+v_max_nh4 = 3.0
+ks_nh4 = 0.2
+v_max_citrate = 1.0
+ks_citrate = 1.0
+decay_rate_h = 0.0005
+proteolysis_rate = 0.18
+lipolysis_rate = 0.10
+[strains.kluyveromyces_lactis_lu2021.voc_rates_ug_gdw_h]
+ethyl_butyrate = 18.0
+ethyl_hexanoate = 9.0
+2_phenylethanol = 80.0
+3_methyl_1_butanol = 55.0
+3_methylbutanal = 10.0
+acetoin = 45.0
+diacetyl = 8.0
+
+[strains.saccharomyces_cerevisiae_yeast9]
+# Reference yeast GEM (Yeast9 S288C)
+t_min = 3.0
+t_opt = 25.0
+t_max = 37.0
+ph_min = 3.80
+ph_opt = 5.80
+ph_max = 8.20
+aw_min = 0.900
+aw_opt = 0.990
+v_max_lactose = 0.0
+ks_lactose = 5.0
+v_max_lactate = 12.0
+ks_lactate = 3.0
+v_max_o2 = 22.0
+ks_o2 = 0.015
+v_max_nh4 = 3.0
+ks_nh4 = 0.2
+v_max_citrate = 1.0
+ks_citrate = 1.0
+decay_rate_h = 0.0005
+proteolysis_rate = 0.16
+lipolysis_rate = 0.08
+[strains.saccharomyces_cerevisiae_yeast9.voc_rates_ug_gdw_h]
+ethyl_butyrate = 22.0
+ethyl_hexanoate = 12.0
+2_phenylethanol = 95.0
+3_methyl_1_butanol = 70.0
+3_methylbutanal = 8.0
+acetoin = 35.0
+diacetyl = 6.0
 
 [strains.penicillium_roqueforti_sysbio]
 # Blue-cheese internal vein mold: intense lipolysis -> methyl ketones + secondary alcohols + FFAs
@@ -475,3 +544,4 @@ hexanoic_acid = 25000.0
 octanoic_acid = 20000.0
 isovaleric_acid = 16000.0
 delta_decalactone = 750.0
+hydrogen_sulfide = 0.0003

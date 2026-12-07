@@ -11,18 +11,18 @@
   :expected-family "gouda_cheddar"
   :display-name "Dry-Salted Cheddar with Brine & Temperature Pulse"
   (geometry plug-1d :half-thickness 28mm :shells 10 :surface-dz 0.25mm)
-  (substrate :lactose 38mM :citrate 9mM :moisture 0.42 :fat 0.33 :nacl 1.0%)
+  (substrate :lactose 96mM :citrate 9mM :moisture 0.43 :fat 0.33 :nacl 0.4%)
   (consortium
-    (strain lactococcus-lactis-inf517          :at :paste :init 0.08g-dw/L)
+    (strain lactococcus-lactis-inf517          :at :paste :init 0.12g-dw/L)
     (strain lactiplantibacillus-plantarum-tango :at :paste :init 0.02g-dw/L))
   (schedule
-    (stage acidification :for 24h    :temp 30C :rh 88% :max-dt 0.5h)
-    (stage brine-rinse   :for 6h     :temp 13C :rh 86% :brine (pulse 0mM 600mM :at 1h :for 4h) :max-dt 1h)
-    (stage aging         :for 58.75d :temp (pulse 12C 16C :at 14d :for 2d) :rh 85% :max-dt 6h))
+    (stage acidification :for 24h    :temp 30C :rh 90% :max-dt 0.5h)
+    (stage brine-rinse   :for 24h    :temp 13C :rh 86% :brine (pulse 2200mM 3400mM :at 2h :for 16h) :max-dt 1h)
+    (stage aging         :for 58d    :temp (pulse 12C 16C :at 14d :for 2d) :rh 85% :max-dt 6h))
   guards-strict)
 
 (sweep dry-salted-cheddar-pulse-grid
   :base dry-salted-cheddar-base
-  :axes ((:substrate.nacl [0.5% 1.0%])
+  :axes ((:substrate.nacl [0.2% 0.5%])
          (:schedule.aging.temp [(pulse 11C 15C :at 14d :for 2d)
                                 (pulse 13C 17C :at 14d :for 2d)])))

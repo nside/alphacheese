@@ -192,6 +192,7 @@ def render_pilot_batch_card(
         f"Goldilocks Novelty `{candidate.goldilocks_novelty_score:.3f}` | "
         f"Desirable Aroma `{candidate.desirable_aroma_score:.3f}` | "
         f"Cross-Feeding `{candidate.cross_feeding_index:.3f}` | "
+        f"Rind-Core Contrast `{candidate.rind_core_contrast:.3f}` | "
         f"Defect Penalty `{candidate.defect_penalty:.3f}`",
         f"- **Active Consortium:** `{candidate.n_species_established}/"
         f"{candidate.n_species_inoculated}` inoculated species proliferated",
@@ -269,7 +270,7 @@ def render_pilot_batch_card(
             f"(safety guard requires `<= {float(sci['guards']['ph_at_24h_max']):.2f}`)",
             f"- **End-of-Ripening ({candidate.simulated_days:.1f} d) pH:** "
             f"Surface `{candidate.final_surface_ph:.2f}` | Core `{candidate.final_core_ph:.2f}` | "
-            f"Bulk `{candidate.final_bulk_ph:.2f}`",
+            f"Bulk `{candidate.final_bulk_ph:.2f}` | Bulk S/M `{candidate.final_bulk_sm_pct:.2f}%`",
             f"- **Peak Headspace NH3:** `{candidate.max_nh3_ppmv:.2f} ppm_v` "
             f"(guard `<= {float(sci['guards']['max_headspace_nh3_ppmv']):.0f} ppm_v`)",
             "- **Food-Safety Reminder:** Every strain above is allowlist-curated (`hdcA`/`tyrDC` "

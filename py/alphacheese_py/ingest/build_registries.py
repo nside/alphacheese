@@ -269,25 +269,21 @@ def build_cheese_odorants_csv(out_path: Path | None = None) -> Path:
         else:
             raise ValueError(f"Missing water ODT for {vid}")
 
-        # Convert audited water ODT to air ppm_v when Abraham 2012 is absent or audited as
-        # discordant with cheese/water SIDA OAV benchmarks (PMC11100000 / PMC13682184).
-        abraham_audited_skip = {"3_methylbutanal", "octanoic_acid", "2_nonanone"}
-        if air_odt_abraham is not None and vid not in abraham_audited_skip:
+        # Unify all 34 organic VOCs onto audited water ODT * Kaw(298.15 K) * Vm(298.15 K)
+        # (with pH=5.5 speciation for volatile_acid). Inorganic gas defects (NH3, H2S) retain
+        # standard gas-phase Abraham 2012 ODTs.
+        if cat_name == "inorganic_defect" and air_odt_abraham is not None:
             odt_air_ppmv = air_odt_abraham
             air_src = "abraham_2012"
         else:
             c_aq_mol_l = (odt_water_mg_l * 1e-3) / mw
-            f_neut_ref = 1.0
-            if pka is not None and cat_name == "volatile_acid":
-                f_neut_ref = 1.0 / (1.0 + 10.0 ** (6.5 - pka))
+            f_neut_ref = (
+                1.0 / (1.0 + 10.0 ** (5.5 - pka))
+                if (pka is not None and cat_name == "volatile_acid")
+                else 1.0
+            )
             odt_air_ppmv = kaw_298 * c_aq_mol_l * f_neut_ref * vm_298 * 1e6
-            if air_odt_abraham is not None and vid in abraham_audited_skip:
-                air_src = (
-                    "derived_from_water_ODT_x_Kaw298 (audited override of "
-                    f"abraham_2012={air_odt_abraham:.2e} against PMC11100000/PMC13682184)"
-                )
-            else:
-                air_src = f"derived_from_water_ODT_x_Kaw298 ({odt_audit.split(';')[0]})"
+            air_src = "derived_from_water_ODT_x_Kaw298 (unified_298K_pH5.5)"
 
         rows.append(
             {

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -113,3 +114,16 @@ def monod_uptake_cap(
         return 0.0
     v_kin = gamma_env * v_max * (conc_mM / (ks + conc_mM))
     return float(min(v_kin, fair_share_cap))
+
+
+def thermal_death_rate_per_h(kin: StrainKinetics, temp_c: float) -> float:
+    """Bigelow D/z-value thermal death rate [h^-1] above species t_max."""
+    if temp_c <= kin.t_max:
+        return 0.0
+    t_ref = kin.t_max + 18.0
+    d_ref_h = 0.25
+    z_c = 6.0
+    d_t = d_ref_h * (10.0 ** ((t_ref - temp_c) / z_c))
+    k_death = math.log(10.0) / max(d_t, 1e-9)
+    ramp = min(1.0, max(0.0, (temp_c - kin.t_max) / 2.0))
+    return float(k_death * ramp)

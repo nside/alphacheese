@@ -1,38 +1,38 @@
-;; AlphaCheese Standard Pressed-Curd & Milk Substrate Presets (V0.1)
+;; AlphaCheese Standard Pressed-Curd & Milk Substrate Presets (V0.2)
 
 (substrate curd-soft
-  :lactose 34mM
+  :lactose 85mM
   :citrate 9mM
   :moisture 0.52
   :fat 0.24)
 
 (substrate curd-semi-soft
-  :lactose 34mM
+  :lactose 90mM
   :citrate 9mM
   :moisture 0.50
   :fat 0.27)
 
 (substrate curd-semi-hard
-  :lactose 34mM
+  :lactose 92mM
   :citrate 9mM
   :moisture 0.42
   :fat 0.31)
 
 (substrate curd-alpine
-  :lactose 34mM
+  :lactose 80mM
   :citrate 9mM
-  :moisture 0.40
+  :moisture 0.44
   :fat 0.30)
 
 (substrate curd-blue
-  :lactose 34mM
+  :lactose 90mM
   :citrate 9mM
   :moisture 0.45
   :fat 0.31)
 
 (substrate curd-cheddar-dry-salted
-  :lactose 38mM
+  :lactose 92mM
   :citrate 9mM
-  :moisture 0.42
+  :moisture 0.41
   :fat 0.33
-  :nacl 1.0%)
+  :nacl 0.3%)

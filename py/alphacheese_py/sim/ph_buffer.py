@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -13,26 +12,26 @@ from alphacheese_py.sim.partitioning import ammonia_pka
 
 @dataclass(frozen=True)
 class CaseinBufferParams:
-    """Three-site milk/curd casein + colloidal calcium phosphate + inorganic phosphate buffer.
+    """Three-site pressed-curd casein + colloidal calcium phosphate + inorganic phosphate buffer.
 
-    Calibrated to bovine milk/curd titration curves (Lucey & Fox 1993; Salaun et al. 2005):
-      - Fresh milk (lactate=1.5 mM, citrate=9.0 mM, nh4=1.5 mM) -> pH 6.65
-      - 120-140 mM L-lactate (24h homolactic acidification) -> pH 5.06-5.21
-      - Rind yeast lactate depletion (lactate ~25 mM, nh4 ~5 mM) -> pH 6.48
-      - Rind smear NH4 accumulation (lactate ~5 mM, nh4 25-45 mM) -> pH 7.28-7.61
-      - Swiss propionic conversion (lac=40, ppa=45, ac=20 mM) -> pH 5.59
+    Calibrated to bovine pressed-curd titration curves (~2.75x milk protein/CCP density):
+      - Fresh curd/milk (lactate=1.5 mM, citrate=9.0 mM, nh4=1.5 mM) -> pH 6.65-6.66
+      - 330-355 mM L-lactate (24h homolactic acidification) -> pH 5.10-5.18
+      - Rind yeast lactate depletion + NH4 accumulation (lactate=15, nh4=25 mM) -> pH ~6.80
+      - Swiss propionic conversion (lac=110, ppa=120, ac=60 mM) -> pH ~5.44
     """
 
-    c_buf1_mM: float = 165.0  # CCP / casein carboxyl-His buffer peak near pH 5.15
+    c_buf1_mM: float = 455.0  # CCP / casein carboxyl-His buffer peak near pH 5.15
     pka_buf1: float = 5.15
-    c_buf2_mM: float = 50.0  # casein seryl-phosphate buffer near pH 6.55
+    c_buf2_mM: float = 138.0  # casein seryl-phosphate buffer near pH 6.55
     pka_buf2: float = 6.55
-    c_buf3_mM: float = 80.0  # secondary phosphate / basic residue alkaline buffer near pH 7.55
+    c_buf3_mM: float = 220.0  # secondary phosphate / basic residue alkaline buffer near pH 7.55
     pka_buf3: float = 7.55
-    q_fixed_mM: float = 220.65  # fixed mineral cations (Ca2+, Mg2+, K+, Na+ minus Cl-)
+    q_fixed_mM: float = 568.05  # fixed mineral cations (Ca2+, Mg2+, K+, Na+ minus Cl-)
 
 
 DEFAULT_BUFFER = CaseinBufferParams()
+K_MATRIX_AW: float = 0.016
 
 
 def solve_ph_scalar(
@@ -121,15 +120,29 @@ def solve_ph_profile(
 
 def aw_from_moisture_and_nacl(moisture_frac: np.ndarray, nacl_mM: np.ndarray) -> np.ndarray:
     """Compute local water activity a_w from moisture mass fraction and NaCl [mM aqueous]."""
-    w = np.clip(moisture_frac, 0.15, 0.92)
-    aw_matrix = 1.0 - 0.014 * ((1.0 - w) / w)
-    salt_pct_aq = (nacl_mM * 58.44e-3) / 10.0
+    w = np.clip(moisture_frac, 0.12, 0.92)
+    aw_matrix = 1.0 - K_MATRIX_AW * ((1.0 - w) / w)
+    salt_pct_aq = (np.maximum(nacl_mM, 0.0) * 58.44e-3) / 10.0
     aw_salt_drop = 0.00585 * salt_pct_aq
     return np.clip(aw_matrix - aw_salt_drop, 0.72, 0.998)
 
 
-def equilibrium_surface_moisture(rh_percent: float, base_moisture: float = 0.50) -> float:
-    """Empirical cheese rind moisture sorption equilibrium with cave relative humidity [:rh]."""
-    rh = max(50.0, min(99.5, float(rh_percent))) / 100.0
-    target = base_moisture * math.pow(rh / 0.94, 1.35)
-    return float(min(max(target, 0.22), 0.62))
+def equilibrium_surface_moisture(
+    rh_percent: float,
+    base_moisture: float = 0.50,
+    nacl_mM: float = 20.0,
+    nacl_mmol_per_kg: float | None = None,
+) -> float:
+    """Thermodynamically coupled surface moisture equilibrium solving a_w(w_eq, NaCl) = RH/100."""
+    _ = base_moisture  # kept for backward-compatible signature
+    aw_star = min(max(float(rh_percent) / 100.0, 0.72), 0.998)
+    if nacl_mmol_per_kg is not None:
+        aw_salt_coeff = 0.00585 * 58.44e-4 * max(0.0, float(nacl_mmol_per_kg))
+        denom = max(1.0 + K_MATRIX_AW - aw_star, 1e-4)
+        w_eq = (K_MATRIX_AW + aw_salt_coeff) / denom
+    else:
+        salt_pct_aq = (max(0.0, float(nacl_mM)) * 58.44e-3) / 10.0
+        aw_salt_drop = 0.00585 * salt_pct_aq
+        denom = max(1.0 + K_MATRIX_AW - aw_star - aw_salt_drop, 1e-4)
+        w_eq = K_MATRIX_AW / denom
+    return float(min(max(w_eq, 0.12), 0.90))

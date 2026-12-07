@@ -67,7 +67,7 @@ def test_ph_buffer_calibration_and_monotonicity() -> None:
         lactate_mM=1.5, nh4_mM=1.5, acetate_mM=0.2, propionate_mM=0.0, citrate_mM=9.0, temp_c=30.0
     )
     ph_acid = solve_ph_scalar(
-        lactate_mM=130.0, nh4_mM=2.0, acetate_mM=0.5, propionate_mM=0.0, citrate_mM=9.0, temp_c=20.0
+        lactate_mM=350.0, nh4_mM=2.0, acetate_mM=0.5, propionate_mM=0.0, citrate_mM=9.0, temp_c=20.0
     )
     ph_rind = solve_ph_scalar(
         lactate_mM=15.0, nh4_mM=25.0, acetate_mM=0.5, propionate_mM=0.0, citrate_mM=4.0, temp_c=14.0

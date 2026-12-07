@@ -13,12 +13,12 @@
   (geometry plug-1d :half-thickness 30mm :shells 10 :surface-dz 0.25mm)
   curd-semi-hard
   (consortium
-    (strain lactococcus-lactis-inf517          :at :paste :init 0.05g-dw/L)
+    (strain lactococcus-lactis-inf517          :at :paste :init 0.08g-dw/L)
     (strain lactiplantibacillus-plantarum-tango :at :paste :init 0.02g-dw/L))
   (schedule
-    (stage acidification :for 24h   :temp 30C :rh 85% :max-dt 0.5h)
-    (stage brining       :for 12h   :temp 12C :rh 85% :brine 1200mM :max-dt 1h)
-    (stage aging         :for 58.5d :temp 12C :rh 85% :max-dt 6h))
+    (stage acidification :for 24h   :temp 30C :rh 90% :max-dt 0.5h)
+    (stage brining       :for 36h   :temp 12C :rh 85% :brine 3600mM :max-dt 1h)
+    (stage aging         :for 57.5d :temp 12C :rh 85% :max-dt 6h))
   guards-standard)
 
 (recipe swiss-emmental
@@ -29,15 +29,15 @@
   (geometry plug-1d :half-thickness 35mm :shells 10 :surface-dz 0.25mm)
   curd-alpine
   (consortium
-    (strain lactococcus-lactis-inf517              :at :paste :init 0.04g-dw/L)
-    (strain streptococcus-thermophilus-chcc4895    :at :paste :init 0.03g-dw/L)
-    (strain propionibacterium-freudenreichii-tango :at :paste :init 0.03g-dw/L))
+    (strain lactococcus-lactis-inf517              :at :paste :init 0.11g-dw/L)
+    (strain streptococcus-thermophilus-chcc4895    :at :paste :init 0.05g-dw/L)
+    (strain propionibacterium-freudenreichii-tango :at :paste :init 0.14g-dw/L))
   (schedule
-    (stage acidification      :for 24h   :temp 34C :rh 85% :max-dt 0.5h)
-    (stage pre-ripening-brine :for 12h   :temp 12C :rh 85% :brine 800mM :max-dt 1h)
+    (stage acidification      :for 24h   :temp 33C :rh 90% :max-dt 0.5h)
+    (stage pre-ripening-brine :for 18h   :temp 12C :rh 85% :brine 1900mM :max-dt 1h)
     (stage cold-rest          :for 10d   :temp 12C :rh 85% :max-dt 6h)
-    (stage warm-room-eyes     :for 28d   :temp 23C :rh 84% :max-dt 6h)
-    (stage cold-cellar        :for 20.5d :temp 11C :rh 84% :max-dt 6h))
+    (stage warm-room-eyes     :for 30d   :temp 24.5C :rh 84% :max-dt 6h)
+    (stage cold-cellar        :for 18.25d :temp 11C :rh 84% :max-dt 6h))
   guards-standard)
 
 (recipe blue-roquefort
@@ -64,7 +64,7 @@
   (geometry plug-1d :half-thickness 16mm :shells 10 :surface-dz 0.25mm)
   curd-soft
   (consortium
-    (strain lactococcus-lactis-inf517     :at :paste   :init 0.05g-dw/L)
+    (strain lactococcus-lactis-inf517     :at :paste   :init 0.08g-dw/L)
     (strain geotrichum-candidum-lu2021    :at :surface :init 0.008g-dw/L)
     (strain penicillium-camemberti-sysbio :at :surface :init 0.06g-dw/L))
   (schedule

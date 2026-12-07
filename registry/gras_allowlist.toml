@@ -40,7 +40,7 @@ filename = "gems/iNF517.xml"
 archive_member = ""
 sha256 = "3c696c2ceff5599e3052222dfd14b116339781bdae6da88ea2f0bcaddf229c06"
 license = "BiGG Models academic/open (Flahaut et al. 2013)"
-patches = ["relax_all_exchange_bounds", "block_pfl_homolactic"]
+patches = ["relax_all_exchange_bounds", "block_pfl_homolactic", "set_bacterial_atpm"]
 notes = "Relax 8 forced-uptake (ub<0) and 5 forced-secretion (lb>0) chemostat bounds + set PFL=0 for homolactic fermentation."
 
 [strains.lactococcus_lactis_chcc10675]
@@ -58,7 +58,7 @@ filename = "gems/CHCC10675.xml"
 archive_member = ""
 sha256 = "6b646cd3abcbde06c4f451c3fe1a16f6c80e37029eb7dbb9105d749873924b81"
 license = "MIT (mi_cheese)"
-patches = ["add_lactate_export", "block_pfl_homolactic"]
+patches = ["add_lactate_export", "block_pfl_homolactic", "set_bacterial_atpm"]
 notes = "Commercial dairy starter strain gapfilled for anaerobic milk; adds L_LACt2r + EX_lac__L_e downstream of native LDH_L + PFL=0."
 
 [strains.streptococcus_thermophilus_chcc4895]
@@ -76,7 +76,7 @@ filename = "gems/CHCC4895.xml"
 archive_member = ""
 sha256 = "5d5c54c9ed7dd59978866312deeaa3d268a42804d60644c4beb9096f23939dfd"
 license = "MIT (mi_cheese)"
-patches = ["add_lactate_export", "block_pfl_homolactic"]
+patches = ["add_lactate_export", "block_pfl_homolactic", "set_bacterial_atpm"]
 notes = "Commercial thermophilic starter for Swiss/Italian cheeses; adds L_LACt2r + EX_lac__L_e downstream of native LDH_L + PFL=0."
 
 [strains.propionibacterium_freudenreichii_tango]
@@ -94,7 +94,7 @@ filename = "gems/freudenreichii.sbml"
 archive_member = ""
 sha256 = "9811b884aa5754fb09bcedc3638f9cd5208e882f921a056edea6507baf679588"
 license = "GPL-3.0 (data/SBML model from INRAE TANGO; zero GPL code reused)"
-patches = ["enable_wood_werkman_frd"]
+patches = ["enable_wood_werkman_frd", "set_bacterial_atpm"]
 notes = "Converts L-lactate to propionate + acetate + CO2 via Wood-Werkman cycle during warm-room ripening; restores reversible fumarate reductase FRD2rpp."
 
 [strains.lactiplantibacillus_plantarum_tango]
@@ -112,7 +112,7 @@ filename = "gems/plantarum.sbml"
 archive_member = ""
 sha256 = "91f8459b53246bbbaffcebd2a045d85e1d5e0f4bb5f1ddf2dbc606e1e67a819e"
 license = "GPL-3.0 (data/SBML model from INRAE TANGO; zero GPL code reused)"
-patches = ["enable_leloir_galactose"]
+patches = ["enable_leloir_galactose", "set_bacterial_atpm"]
 notes = "NSLAB adjunct requiring trace nmn in milk_plus; restores reversible GALUi (Leloir galactose catabolism) for anaerobic lactose fermentation."
 
 [strains.brevibacterium_linens_smq1335]
@@ -130,7 +130,7 @@ filename = "gems/Brevibacterium_linens_SMQ_1335.xml.gz"
 archive_member = ""
 sha256 = "60bb8fd58cb5f596a81cf97db24b86bb2826ac5935ba2167d2915042d211e757"
 license = "Apache-2.0 (embl_gems)"
-patches = ["add_ch4s_export"]
+patches = ["add_ch4s_export", "set_bacterial_atpm"]
 notes = "Commercial washed-rind isolate; obligate aerobe, acid-sensitive, grows on proteolytic rind amino acids releasing NH4 + methanethiol (via METGL + patched CH4St/EX_ch4s_e)."
 
 [strains.brevibacterium_linens_bs258]
@@ -148,7 +148,7 @@ filename = "gems/Brevibacterium_linens_BS258.xml.gz"
 archive_member = ""
 sha256 = "791b64ad9692d9006f90fb0cb73a9560b465f7689c051d8f3f26792e8b626603"
 license = "Apache-2.0 (embl_gems)"
-patches = ["add_ch4s_export"]
+patches = ["add_ch4s_export", "set_bacterial_atpm"]
 notes = "Alternative B. linens smear strain; obligate aerobe with native METGL."
 
 [strains.staphylococcus_xylosus_hkuopl8]
@@ -166,7 +166,7 @@ filename = "gems/Staphylococcus_xylosus_HKUOPL8.xml.gz"
 archive_member = ""
 sha256 = "bd10c88d881b33b1aca9b9f6c12e0f66fe2350fe2f38d1742ffc7f4d14286833"
 license = "Apache-2.0 (embl_gems)"
-patches = []
+patches = ["set_bacterial_atpm"]
 notes = "Halotolerant washed-rind adjunct requiring ncam in milk_plus."
 
 [strains.geotrichum_candidum_lu2021]
@@ -220,8 +220,8 @@ filename = "gems/Saccharomycetaceae.zip"
 archive_member = "Saccharomycetaceae/Kluyveromyces_lactis.xml"
 sha256 = "b1d6a5a67fa57fe6ac62e89b0b72e5fec6d0df5f0322078eaef83ca5bba098cb"
 license = "CC0 / BioModels (Lu et al. 2021)"
-patches = []
-notes = "Optional dairy yeast; aerobic lactate growth out of the box."
+patches = ["add_klactis_lactose_uptake"]
+notes = "Dairy yeast; patched with s_4652[e] MNXM362, reversible r_5119, and EX_lcts_e for aerobic lactose uptake."
 
 [strains.saccharomyces_cerevisiae_yeast9]
 species = "Saccharomyces cerevisiae"
@@ -257,7 +257,7 @@ filename = "gems/Proqueforti.xml"
 archive_member = ""
 sha256 = "72857087dfa3e2cc1c70555086290ba33d33b7a8d5dfa6e8ea47555bcf73b924"
 license = "MIT / SysBioChalmers Penicillium-GEMs"
-patches = ["add_penicillium_lactate_uptake"]
+patches = ["add_penicillium_lactate_uptake", "add_penicillium_co2_exchange"]
 notes = "Requires 1-line L-lactate uptake patch and MetaCyc->MNXM mapping; primary driver of Layer B lipolysis -> 2-heptanone/2-nonanone."
 
 [strains.penicillium_camemberti_sysbio]
@@ -276,7 +276,7 @@ filename = "gems/Pcamemberti.xml"
 archive_member = ""
 sha256 = "ff139b1d24c979de5679a4388afbf01aa51374949bf7bf188dfd2c505530016f"
 license = "MIT / SysBioChalmers Penicillium-GEMs"
-patches = ["add_penicillium_lactate_uptake"]
+patches = ["add_penicillium_lactate_uptake", "add_penicillium_co2_exchange"]
 notes = "Requires 1-line L-lactate uptake patch and MetaCyc->MNXM mapping; primary driver of Layer B bloomy-rind 1-octen-3-ol + methyl ketones."
 
 [ref_assets.abraham_2012_behavior]

@@ -88,6 +88,8 @@ def write_ranked_candidates_parquet(candidates: list[CandidateMetrics], out_path
             ("top_volatiles_json", pa.string()),
             ("top_descriptors", pa.list_(pa.string())),
             ("pom_embedding", pa.list_(pa.float32())),
+            ("rind_core_contrast", pa.float64()),
+            ("final_bulk_sm_pct", pa.float64()),
         ]
     )
 
@@ -125,6 +127,8 @@ def write_ranked_candidates_parquet(candidates: list[CandidateMetrics], out_path
             "top_volatiles_json": c.top_volatiles_json,
             "top_descriptors": list(c.top_descriptors),
             "pom_embedding": c.pom_embedding,
+            "rind_core_contrast": c.rind_core_contrast,
+            "final_bulk_sm_pct": c.final_bulk_sm_pct,
         }
         for c in candidates
     ]
@@ -217,6 +221,8 @@ def rank_run_directories(
                 "second_family_similarity": c.second_family_similarity,
                 "n_species_established": c.n_species_established,
                 "n_species_inoculated": c.n_species_inoculated,
+                "rind_core_contrast": c.rind_core_contrast,
+                "final_bulk_sm_pct": c.final_bulk_sm_pct,
                 "batch_card": card_files[idx - 1],
             }
             for idx, c in enumerate(shortlist, start=1)

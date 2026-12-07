@@ -125,7 +125,7 @@
   :proteolysis-rate 0.6 :lipolysis-rate 0.16
   :v-max ((lactose 0.0mmol/g-dw/h) (lactate 6.0mmol/g-dw/h) (o2 22.0mmol/g-dw/h) (nh4 2.0mmol/g-dw/h) (citrate 0.5mmol/g-dw/h))
   :ks ((lactose 5.0mM) (lactate 4.0mM) (o2 0.02mM) (nh4 0.2mM) (citrate 1.0mM))
-  :voc-rates ((:methanethiol 115.0ug/g-dw/h) (:dimethyl-sulfide 75.0ug/g-dw/h) (:dimethyl-disulfide 230.0ug/g-dw/h) (:dimethyl-trisulfide 62.0ug/g-dw/h) (:methional 38.0ug/g-dw/h) (:isovaleric-acid 22000.0ug/g-dw/h) (:isobutyric-acid 8500.0ug/g-dw/h) (:2-methylbutyric-acid 7500.0ug/g-dw/h) (:butyric-acid 16000.0ug/g-dw/h) (:3-methylbutanal 48.0ug/g-dw/h) (:3-methyl-1-butanol 160.0ug/g-dw/h) (:2-phenylethanol 220.0ug/g-dw/h) (:phenylacetaldehyde 36.0ug/g-dw/h) (:indole 55.0ug/g-dw/h) (:skatole 8.5ug/g-dw/h) (:2-heptanone 90.0ug/g-dw/h)))
+  :voc-rates ((:methanethiol 115.0ug/g-dw/h) (:dimethyl-sulfide 75.0ug/g-dw/h) (:dimethyl-disulfide 230.0ug/g-dw/h) (:dimethyl-trisulfide 62.0ug/g-dw/h) (:methional 38.0ug/g-dw/h) (:isovaleric-acid 22000.0ug/g-dw/h) (:isobutyric-acid 8500.0ug/g-dw/h) (:2-methylbutyric-acid 7500.0ug/g-dw/h) (:butyric-acid 16000.0ug/g-dw/h) (:3-methylbutanal 48.0ug/g-dw/h) (:3-methyl-1-butanol 160.0ug/g-dw/h) (:2-phenylethanol 220.0ug/g-dw/h) (:phenylacetaldehyde 36.0ug/g-dw/h) (:indole 55.0ug/g-dw/h) (:skatole 8.5ug/g-dw/h) (:2-heptanone 90.0ug/g-dw/h) (:hydrogen-sulfide 0.0009ug/g-dw/h)))
 
 (culture brevibacterium-linens-bs258
   :strain-id "brevibacterium_linens_bs258"
@@ -146,7 +146,7 @@
   :proteolysis-rate 0.55 :lipolysis-rate 0.15
   :v-max ((lactose 0.0mmol/g-dw/h) (lactate 6.0mmol/g-dw/h) (o2 22.0mmol/g-dw/h) (nh4 2.0mmol/g-dw/h) (citrate 0.5mmol/g-dw/h))
   :ks ((lactose 5.0mM) (lactate 4.0mM) (o2 0.02mM) (nh4 0.2mM) (citrate 1.0mM))
-  :voc-rates ((:methanethiol 100.0ug/g-dw/h) (:dimethyl-sulfide 65.0ug/g-dw/h) (:dimethyl-disulfide 200.0ug/g-dw/h) (:dimethyl-trisulfide 54.0ug/g-dw/h) (:methional 32.0ug/g-dw/h) (:isovaleric-acid 20000.0ug/g-dw/h) (:isobutyric-acid 8000.0ug/g-dw/h) (:2-methylbutyric-acid 6500.0ug/g-dw/h) (:indole 45.0ug/g-dw/h) (:skatole 7.0ug/g-dw/h)))
+  :voc-rates ((:methanethiol 100.0ug/g-dw/h) (:dimethyl-sulfide 65.0ug/g-dw/h) (:dimethyl-disulfide 200.0ug/g-dw/h) (:dimethyl-trisulfide 54.0ug/g-dw/h) (:methional 32.0ug/g-dw/h) (:isovaleric-acid 20000.0ug/g-dw/h) (:isobutyric-acid 8000.0ug/g-dw/h) (:2-methylbutyric-acid 6500.0ug/g-dw/h) (:indole 45.0ug/g-dw/h) (:skatole 7.0ug/g-dw/h) (:hydrogen-sulfide 0.0008ug/g-dw/h)))
 
 (culture staphylococcus-xylosus-hkuopl8
   :strain-id "staphylococcus_xylosus_hkuopl8"
@@ -167,7 +167,7 @@
   :proteolysis-rate 0.3 :lipolysis-rate 0.15
   :v-max ((lactose 3.0mmol/g-dw/h) (lactate 4.0mmol/g-dw/h) (o2 15.0mmol/g-dw/h) (nh4 2.0mmol/g-dw/h) (citrate 0.5mmol/g-dw/h))
   :ks ((lactose 3.0mM) (lactate 4.0mM) (o2 0.02mM) (nh4 0.2mM) (citrate 1.0mM))
-  :voc-rates ((:isovaleric-acid 8000.0ug/g-dw/h) (:2-methylbutyric-acid 3500.0ug/g-dw/h) (:3-methylbutanal 25.0ug/g-dw/h) (:diacetyl 30.0ug/g-dw/h) (:indole 12.0ug/g-dw/h) (:methanethiol 12.0ug/g-dw/h) (:dimethyl-disulfide 24.0ug/g-dw/h)))
+  :voc-rates ((:isovaleric-acid 8000.0ug/g-dw/h) (:2-methylbutyric-acid 3500.0ug/g-dw/h) (:3-methylbutanal 25.0ug/g-dw/h) (:diacetyl 30.0ug/g-dw/h) (:indole 12.0ug/g-dw/h) (:methanethiol 12.0ug/g-dw/h) (:dimethyl-disulfide 24.0ug/g-dw/h) (:hydrogen-sulfide 0.0004ug/g-dw/h)))
 
 (culture geotrichum-candidum-lu2021
   :strain-id "geotrichum_candidum_lu2021"
@@ -188,7 +188,7 @@
   :proteolysis-rate 0.35 :lipolysis-rate 0.22
   :v-max ((lactose 0.0mmol/g-dw/h) (lactate 18.0mmol/g-dw/h) (o2 30.0mmol/g-dw/h) (nh4 4.0mmol/g-dw/h) (citrate 1.0mmol/g-dw/h))
   :ks ((lactose 5.0mM) (lactate 3.0mM) (o2 0.015mM) (nh4 0.2mM) (citrate 1.0mM))
-  :voc-rates ((:2-phenylethanol 120.0ug/g-dw/h) (:3-methyl-1-butanol 65.0ug/g-dw/h) (:phenylacetaldehyde 16.0ug/g-dw/h) (:3-methylbutanal 15.0ug/g-dw/h) (:isovaleric-acid 2800.0ug/g-dw/h) (:isobutyric-acid 1100.0ug/g-dw/h) (:2-methylbutyric-acid 900.0ug/g-dw/h) (:butyric-acid 3200.0ug/g-dw/h) (:hexanoic-acid 1800.0ug/g-dw/h) (:methional 2.5ug/g-dw/h) (:methanethiol 1.5ug/g-dw/h) (:dimethyl-disulfide 8.0ug/g-dw/h) (:dimethyl-trisulfide 2.5ug/g-dw/h) (:dimethyl-sulfide 2.0ug/g-dw/h) (:1-octen-3-ol 22.0ug/g-dw/h)))
+  :voc-rates ((:2-phenylethanol 120.0ug/g-dw/h) (:3-methyl-1-butanol 65.0ug/g-dw/h) (:phenylacetaldehyde 16.0ug/g-dw/h) (:3-methylbutanal 15.0ug/g-dw/h) (:isovaleric-acid 2800.0ug/g-dw/h) (:isobutyric-acid 1100.0ug/g-dw/h) (:2-methylbutyric-acid 900.0ug/g-dw/h) (:butyric-acid 3200.0ug/g-dw/h) (:hexanoic-acid 1800.0ug/g-dw/h) (:methional 2.5ug/g-dw/h) (:methanethiol 1.5ug/g-dw/h) (:dimethyl-disulfide 8.0ug/g-dw/h) (:dimethyl-trisulfide 2.5ug/g-dw/h) (:dimethyl-sulfide 2.0ug/g-dw/h) (:1-octen-3-ol 22.0ug/g-dw/h) (:hydrogen-sulfide 0.0002ug/g-dw/h)))
 
 (culture debaryomyces-hansenii-lu2021
   :strain-id "debaryomyces_hansenii_lu2021"
@@ -209,7 +209,7 @@
   :proteolysis-rate 0.22 :lipolysis-rate 0.12
   :v-max ((lactose 0.0mmol/g-dw/h) (lactate 16.0mmol/g-dw/h) (o2 28.0mmol/g-dw/h) (nh4 3.0mmol/g-dw/h) (citrate 1.0mmol/g-dw/h))
   :ks ((lactose 5.0mM) (lactate 3.0mM) (o2 0.015mM) (nh4 0.2mM) (citrate 1.0mM))
-  :voc-rates ((:2-phenylethanol 65.0ug/g-dw/h) (:3-methyl-1-butanol 50.0ug/g-dw/h) (:phenylacetaldehyde 9.0ug/g-dw/h) (:3-methylbutanal 11.0ug/g-dw/h) (:isovaleric-acid 1800.0ug/g-dw/h) (:isobutyric-acid 700.0ug/g-dw/h) (:butyric-acid 2200.0ug/g-dw/h) (:ethyl-butyrate 12.0ug/g-dw/h) (:ethyl-hexanoate 6.0ug/g-dw/h) (:methional 3.5ug/g-dw/h) (:dimethyl-disulfide 6.0ug/g-dw/h) (:dimethyl-trisulfide 1.6ug/g-dw/h)))
+  :voc-rates ((:2-phenylethanol 65.0ug/g-dw/h) (:3-methyl-1-butanol 50.0ug/g-dw/h) (:phenylacetaldehyde 9.0ug/g-dw/h) (:3-methylbutanal 11.0ug/g-dw/h) (:isovaleric-acid 1800.0ug/g-dw/h) (:isobutyric-acid 700.0ug/g-dw/h) (:butyric-acid 2200.0ug/g-dw/h) (:ethyl-butyrate 12.0ug/g-dw/h) (:ethyl-hexanoate 6.0ug/g-dw/h) (:methional 3.5ug/g-dw/h) (:dimethyl-disulfide 6.0ug/g-dw/h) (:dimethyl-trisulfide 1.6ug/g-dw/h) (:hydrogen-sulfide 0.0002ug/g-dw/h)))
 
 (culture kluyveromyces-lactis-lu2021
   :strain-id "kluyveromyces_lactis_lu2021"
@@ -228,8 +228,8 @@
   :aw-min 0.9 :aw-opt 0.99
   :decay-rate 0.0005h^-1
   :proteolysis-rate 0.18 :lipolysis-rate 0.1
-  :v-max ((lactose 0.0mmol/g-dw/h) (lactate 14.0mmol/g-dw/h) (o2 24.0mmol/g-dw/h) (nh4 3.0mmol/g-dw/h) (citrate 1.0mmol/g-dw/h))
-  :ks ((lactose 5.0mM) (lactate 3.0mM) (o2 0.015mM) (nh4 0.2mM) (citrate 1.0mM))
+  :v-max ((lactose 6.0mmol/g-dw/h) (lactate 14.0mmol/g-dw/h) (o2 24.0mmol/g-dw/h) (nh4 3.0mmol/g-dw/h) (citrate 1.0mmol/g-dw/h))
+  :ks ((lactose 3.0mM) (lactate 3.0mM) (o2 0.015mM) (nh4 0.2mM) (citrate 1.0mM))
   :voc-rates ((:ethyl-butyrate 18.0ug/g-dw/h) (:ethyl-hexanoate 9.0ug/g-dw/h) (:2-phenylethanol 80.0ug/g-dw/h) (:3-methyl-1-butanol 55.0ug/g-dw/h) (:3-methylbutanal 10.0ug/g-dw/h) (:acetoin 45.0ug/g-dw/h) (:diacetyl 8.0ug/g-dw/h)))
 
 (culture saccharomyces-cerevisiae-yeast9
@@ -295,4 +295,4 @@
   :proteolysis-rate 0.45 :lipolysis-rate 0.5
   :v-max ((lactose 0.0mmol/g-dw/h) (lactate 12.0mmol/g-dw/h) (o2 22.0mmol/g-dw/h) (nh4 3.0mmol/g-dw/h) (citrate 0.5mmol/g-dw/h))
   :ks ((lactose 5.0mM) (lactate 4.0mM) (o2 0.015mM) (nh4 0.2mM) (citrate 1.0mM))
-  :voc-rates ((:1-octen-3-ol 580.0ug/g-dw/h) (:2-nonanone 1400.0ug/g-dw/h) (:2-heptanone 900.0ug/g-dw/h) (:2-undecanone 220.0ug/g-dw/h) (:2-phenylethanol 950.0ug/g-dw/h) (:phenylacetaldehyde 120.0ug/g-dw/h) (:3-methylbutanal 85.0ug/g-dw/h) (:3-methyl-1-butanol 320.0ug/g-dw/h) (:methional 18.0ug/g-dw/h) (:dimethyl-trisulfide 6.0ug/g-dw/h) (:dimethyl-disulfide 10.0ug/g-dw/h) (:butyric-acid 32000.0ug/g-dw/h) (:hexanoic-acid 25000.0ug/g-dw/h) (:octanoic-acid 20000.0ug/g-dw/h) (:isovaleric-acid 16000.0ug/g-dw/h) (:delta-decalactone 750.0ug/g-dw/h)))
+  :voc-rates ((:1-octen-3-ol 580.0ug/g-dw/h) (:2-nonanone 1400.0ug/g-dw/h) (:2-heptanone 900.0ug/g-dw/h) (:2-undecanone 220.0ug/g-dw/h) (:2-phenylethanol 950.0ug/g-dw/h) (:phenylacetaldehyde 120.0ug/g-dw/h) (:3-methylbutanal 85.0ug/g-dw/h) (:3-methyl-1-butanol 320.0ug/g-dw/h) (:methional 18.0ug/g-dw/h) (:dimethyl-trisulfide 6.0ug/g-dw/h) (:dimethyl-disulfide 10.0ug/g-dw/h) (:butyric-acid 32000.0ug/g-dw/h) (:hexanoic-acid 25000.0ug/g-dw/h) (:octanoic-acid 20000.0ug/g-dw/h) (:isovaleric-acid 16000.0ug/g-dw/h) (:delta-decalactone 750.0ug/g-dw/h) (:hydrogen-sulfide 0.0003ug/g-dw/h)))

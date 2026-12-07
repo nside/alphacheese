@@ -359,12 +359,14 @@ def crank_nicolson_step(
     surface_c_eq: float = 0.0,
     linear_sink_s: np.ndarray | None = None,
     source_rate_s: np.ndarray | None = None,
+    porosity: np.ndarray | None = None,
 ) -> np.ndarray:
     """Conservative 1D finite-volume Crank-Nicolson diffusion step (supports 1D or 2D (Nz, K)).
 
     Supports both planar `plug_1d` and curved/closed 3D cheese shapes (`wheel`, `log`,
     `sphere`, `brick`, `pyramid`) via exact face areas A_{i+1/2} and shell volumes V_i,
-    conserving sum_i(V_i * C_i) to machine precision.
+    conserving sum_i(V_i * w_i * C_i) to machine precision (where w_i = porosity[i] if
+    provided, else 1.0).
 
     Boundary conditions:
       - Core (i = N-1): Neumann zero-flux symmetry plane
@@ -373,6 +375,10 @@ def crank_nicolson_step(
     Optional implicit reaction terms (for coupled gas/sink solutes like O2):
       - `linear_sink_s` [1/s], shape (Nz,): implicit diagonal sink (-linear_sink_s * C)
       - `source_rate_s` [conc/s], shape (Nz,): explicit volumetric source (+source_rate_s)
+    Optional moisture/porosity weighting:
+      - `porosity` [-], shape (Nz,): strictly positive aqueous volume fraction w_i so
+        aqueous mole inventory sum_i(V_i * w_i * C_i) is conserved identically and
+        spatially uniform C_i = const remains an exact fixed point.
     """
     n = grid.n_shells
     has_rxn = linear_sink_s is not None or source_rate_s is not None
@@ -383,20 +389,31 @@ def crank_nicolson_step(
     vols = grid.volumes_m3
     areas = grid.areas_m2
 
-    # Face conductances K_{i+1/2} = A_{i+1} * D / (0.5*(dz_i + dz_{i+1})) [m^3/s]
     dist = 0.5 * (dz[:-1] + dz[1:])
-    k_face = areas[1:-1] * (d_eff_m2_s / dist)  # length n-1
+    if porosity is not None:
+        w = np.asarray(porosity, dtype=np.float64)
+        if w.shape != (n,):
+            raise ValueError(f"porosity must have shape ({n},), got {w.shape}")
+        if np.any(w <= 0.0):
+            raise ValueError("porosity must be strictly positive in all shells")
+        vols_eff = vols * w
+        w_face = (2.0 * w[:-1] * w[1:]) / np.maximum(w[:-1] + w[1:], 1e-12)
+        k_face = areas[1:-1] * w_face * (d_eff_m2_s / dist)
+    else:
+        vols_eff = vols
+        # Face conductances K_{i+1/2} = A_{i+1} * D / (0.5*(dz_i + dz_{i+1})) [m^3/s]
+        k_face = areas[1:-1] * (d_eff_m2_s / dist)  # length n-1
 
     # Interior finite-volume diffusion operator L_int (strictly mass-conservative):
-    # V_i * (L_int C)_i = K_{i-1/2}(C_{i-1} - C_i) - K_{i+1/2}(C_i - C_{i+1})
+    # V_eff,i * (L_int C)_i = K_{i-1/2}(C_{i-1} - C_i) - K_{i+1/2}(C_i - C_{i+1})
     lower = np.zeros(n, dtype=np.float64)
     diag = np.zeros(n, dtype=np.float64)
     upper = np.zeros(n, dtype=np.float64)
 
-    lower[1:] = k_face / vols[1:]
-    upper[:-1] = k_face / vols[:-1]
-    diag[:-1] -= k_face / vols[:-1]
-    diag[1:] -= k_face / vols[1:]
+    lower[1:] = k_face / vols_eff[1:]
+    upper[:-1] = k_face / vols_eff[:-1]
+    diag[:-1] -= k_face / vols_eff[:-1]
+    diag[1:] -= k_face / vols_eff[1:]
 
     # Use Crank-Nicolson (theta=0.5) when interior Fourier number is moderate, and smoothly
     # switch to L-stable Backward Euler (theta=1.0) on stiff steps to guarantee zero oscillation.
@@ -405,7 +422,9 @@ def crank_nicolson_step(
 
     # Robin surface mass-transfer BC is always integrated implicitly (Backward Euler) so stiff
     # gas/brine equilibration approaches c_eq monotonically without overshoot.
-    robin_rate = (surface_k_m_s * float(areas[0]) / float(vols[0])) if surface_k_m_s > 0.0 else 0.0
+    robin_rate = (
+        (surface_k_m_s * float(areas[0]) / float(vols_eff[0])) if surface_k_m_s > 0.0 else 0.0
+    )
 
     is_2d = c.ndim == 2
     rhs = c.copy()

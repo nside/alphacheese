@@ -624,9 +624,9 @@ def test_all_4_stdlib_modules_pass_curdl_check_and_define_expected_entities(
         )
         assert m["scientific_payload"]["consortium"][0]["strain_id"] == sid
 
-    # Verify exact kinetic parity for the 12 strains in registry/strain_kinetics.toml
+    # Verify exact kinetic parity for all 14 strains in registry/strain_kinetics.toml
     kinetics = tomllib.loads((repo_root() / "registry" / "strain_kinetics.toml").read_text())
-    assert len(kinetics["strains"]) == 12
+    assert len(kinetics["strains"]) == 14
     for sid, expected_k in kinetics["strains"].items():
         kebab_sid = sid.replace("_", "-")
         m = _lock_to_manifest(

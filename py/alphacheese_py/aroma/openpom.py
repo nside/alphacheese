@@ -129,6 +129,38 @@ def pool_mixture_embedding(
     return accum.astype(np.float32), weights
 
 
+def compute_oav_intensity_metrics(
+    oavs: dict[str, float],
+    specs: dict[str, OdorantSpec],
+    oav_threshold: float = 0.25,
+) -> dict[str, float]:
+    """Compute intensity-aware OAV summary metrics prior to L2 embedding normalization.
+
+    Returns ``{"total_log_oav": ..., "max_oav": ..., "n_active_oav_ge_1": ...}``
+    over organic VOCs represented in OpenPOM (excluding inorganic defects NH3/H2S).
+    """
+    total_log_oav = 0.0
+    max_oav = 0.0
+    n_active_ge_1 = 0
+
+    for oid, raw_oav in oavs.items():
+        spec = specs.get(oid)
+        if spec is None or not spec.in_openpom or spec.category == "inorganic_defect":
+            continue
+        oav = max(0.0, float(raw_oav))
+        if oav > max_oav:
+            max_oav = oav
+        if oav >= 1.0:
+            n_active_ge_1 += 1
+        total_log_oav += oav_weight(oav, threshold=oav_threshold)
+
+    return {
+        "total_log_oav": float(total_log_oav),
+        "max_oav": float(max_oav),
+        "n_active_oav_ge_1": float(n_active_ge_1),
+    }
+
+
 def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
     """Cosine similarity between two embeddings."""
     na = float(np.linalg.norm(a))
