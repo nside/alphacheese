@@ -71,18 +71,36 @@ def compute_payload_sha256(scientific_payload: dict) -> str:
     return hashlib.sha256(canonical_bytes).hexdigest()
 
 
+def _build_geometry_payload(recipe: RecipeDef) -> dict:
+    geo = recipe.geometry
+    out: dict[str, object] = {
+        "model": geo.model,
+        "half_thickness_mm": canonical_float(geo.half_thickness_mm),
+        "n_shells": int(geo.n_shells),
+        "surface_dz_mm": canonical_float(geo.surface_dz_mm),
+    }
+    if geo.diameter_mm is not None:
+        out["diameter_mm"] = canonical_float(geo.diameter_mm)
+    if geo.height_mm is not None:
+        out["height_mm"] = canonical_float(geo.height_mm)
+    if geo.length_mm is not None:
+        out["length_mm"] = canonical_float(geo.length_mm)
+    if geo.width_mm is not None:
+        out["width_mm"] = canonical_float(geo.width_mm)
+    if geo.base_mm is not None:
+        out["base_mm"] = canonical_float(geo.base_mm)
+    if geo.model == "pyramid":
+        out["top_mm"] = canonical_float(geo.top_mm)
+    return out
+
+
 def build_scientific_payload(recipe: RecipeDef, reg_dir: Path | None = None) -> dict:
     """Construct the canonical `scientific_payload` dict for `recipe`."""
     payload = {
         "version": recipe.version,
         "seed": int(recipe.seed),
         "expected_family": recipe.expected_family,
-        "geometry": {
-            "model": recipe.geometry.model,
-            "half_thickness_mm": canonical_float(recipe.geometry.half_thickness_mm),
-            "n_shells": int(recipe.geometry.n_shells),
-            "surface_dz_mm": canonical_float(recipe.geometry.surface_dz_mm),
-        },
+        "geometry": _build_geometry_payload(recipe),
         "substrate": {
             "init_lactose_mM": canonical_float(recipe.substrate.init_lactose_mM),
             "init_citrate_mM": canonical_float(recipe.substrate.init_citrate_mM),

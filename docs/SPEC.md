@@ -54,8 +54,15 @@ Each model is compiled once via `cobra` (`glpk`) into `data/compiled/<strain_id>
 
 ## 4. Physics & Mathematical Model
 
-### 4.1 1D Stretched-Grid Spatial Domain
-A cheese half-thickness $L$ (typically $20\text{–}50\text{ mm}$) is discretized into $N_z$ (default `10`) non-uniform finite-volume shells from the rind surface ($z=0$) to the core symmetry plane ($z=L$):
+### 4.1 1D Stretched-Grid Spatial Domain & Cheese Shapes
+A cheese geometry is discretized into $N_z$ (default `10`) non-uniform depth-from-rind finite-volume shells from the exposed rind surface ($z=0$) to the core ($z=L$):
+- Supported first-class `curdl` shapes (with exact parallel-inset shell surface areas $A(z)$ and shell volumes $V_i = V_{\text{rem}}(z_i) - V_{\text{rem}}(z_{i+1})$, preserving exact $S/V$ ratio and wheel mass with zero extra solver cost):
+  - `plug-1d` (`:half-thickness`) — planar slab baseline ($S/V = 1/L$)
+  - `wheel` (`:diameter`, `:height`) — finite cylinder disk or tall drum ($S/V = \frac{2}{H} + \frac{4}{D}$)
+  - `log` (`:diameter`, `:length`) — horizontal goat-cheese cylinder/roll ($S/V = \frac{2}{L_{\text{len}}} + \frac{4}{D}$)
+  - `sphere` (`:diameter`) — Edam ball or spherical curd nugget ($S/V = 6/D$)
+  - `brick` (`:length`, `:width`, `:height`) — square/rectangular block ($S/V = \frac{2}{a} + \frac{2}{b} + \frac{2}{c}$)
+  - `pyramid` (`:base`, optional `:top` default `0mm`, `:height`) — Valençay truncated or pointed square pyramid
 - Surface shell thickness $\Delta z_0 \approx 0.25\text{ mm}$ resolves the thin aerobic rind biofilm without numerical dilution.
 - Subsequent shells expand geometrically ($\Delta z_{i+1} = r\,\Delta z_i$) so $\sum_i \Delta z_i = L$.
 - Diffusible macro-solutes ($m \in \{\text{lactose}, \text{lactate}, \text{O}_2, \text{CO}_2, \text{NH}_4, \text{propionate}, \text{acetate}, \text{citrate}, \text{NaCl}\}$) obey conservative 1D finite-volume diffusion integrated via $\theta$-switching Crank-Nicolson ($\theta = 0.5$ when interior Fourier number $\text{Fo} \le 2.0$, switching to L-stable Backward Euler $\theta = 1.0$ on stiff steps to prevent oscillation) with implicit Backward-Euler Robin surface boundary conditions:

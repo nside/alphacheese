@@ -50,6 +50,7 @@ from alphacheese_py.curdl.units import (
     normalize_voc_rate,
 )
 from alphacheese_py.ingest.downloader import load_allowlist
+from alphacheese_py.sim.grid import compute_max_depth_mm
 
 _SOLUTE_KINETIC_KEYS = ("lactose", "lactate", "o2", "nh4", "citrate")
 
@@ -122,6 +123,12 @@ class GeometryDef:
     half_thickness_mm: float
     n_shells: int
     surface_dz_mm: float
+    diameter_mm: float | None = None
+    height_mm: float | None = None
+    length_mm: float | None = None
+    width_mm: float | None = None
+    base_mm: float | None = None
+    top_mm: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -681,54 +688,133 @@ def _eval_culture(
     return culture
 
 
+_GEOMETRY_MODELS: dict[str, tuple[str, set[str]]] = {
+    "plug-1d": ("plug_1d", {"half-thickness", "shells", "surface-dz"}),
+    "wheel": ("wheel", {"diameter", "height", "shells", "surface-dz"}),
+    "log": ("log", {"diameter", "length", "shells", "surface-dz"}),
+    "sphere": ("sphere", {"diameter", "shells", "surface-dz"}),
+    "brick": ("brick", {"length", "width", "height", "shells", "surface-dz"}),
+    "pyramid": ("pyramid", {"base", "top", "height", "shells", "surface-dz"}),
+}
+
+
 def _eval_geometry(form: ListNode, env: dict[str, object]) -> GeometryDef:
-    pos, kw_map = _split_kwargs(
-        form.items[1:],
-        {"half-thickness", "shells", "surface-dz"},
-        "geometry",
-        form.span,
-        allow_positionals=True,
-    )
-    if len(pos) != 1 or not isinstance(pos[0], SymbolNode):
-        raise CurdlEvalError("geometry requires model symbol (e.g. plug-1d)", form.span)
-    model_sym = pos[0]
-    if model_sym.name != "plug-1d":
+    if len(form.items) < 2 or not isinstance(form.items[1], SymbolNode):
+        raise CurdlEvalError(
+            "geometry requires shape symbol (plug-1d, wheel, log, sphere, brick, pyramid)",
+            form.span,
+        )
+    model_sym = form.items[1]
+    if model_sym.name not in _GEOMETRY_MODELS:
+        allowed_names = ", ".join(sorted(_GEOMETRY_MODELS))
         raise CurdlValidationError(
-            f"Unsupported geometry model {model_sym.name!r} (expected 'plug-1d')",
+            f"Unsupported geometry model {model_sym.name!r} (expected one of: {allowed_names})",
             model_sym.span,
         )
-
-    ht_node = _to_expr_node(
-        _resolve_value(_require_kw(kw_map, "half-thickness", "geometry", form.span), env),
+    canonical_model, allowed_kws = _GEOMETRY_MODELS[model_sym.name]
+    _, kw_map = _split_kwargs(
+        form.items[2:],
+        allowed_kws,
+        f"geometry {model_sym.name}",
         form.span,
-    )
-    sh_val = _resolve_value(_require_kw(kw_map, "shells", "geometry", form.span), env)
-    dz_node = _to_expr_node(
-        _resolve_value(_require_kw(kw_map, "surface-dz", "geometry", form.span), env),
-        form.span,
+        allow_positionals=False,
     )
 
-    half_thickness_mm = normalize_length_mm(ht_node)
-    n_shells = _as_int(sh_val, form.span)
-    surface_dz_mm = normalize_length_mm(dz_node)
+    if "shells" in kw_map:
+        sh_raw, _ = kw_map["shells"]
+        sh_val = _resolve_value(sh_raw, env)
+        n_shells = _as_int(sh_val, sh_raw.span)
+    else:
+        n_shells = 10
 
-    if half_thickness_mm <= 0.0:
-        raise CurdlValidationError(
-            f"half-thickness must be > 0mm, got {half_thickness_mm}", ht_node.span
+    if "surface-dz" in kw_map:
+        dz_raw, _ = kw_map["surface-dz"]
+        dz_node = _to_expr_node(_resolve_value(dz_raw, env), dz_raw.span)
+        surface_dz_mm = normalize_length_mm(dz_node)
+        dz_span = dz_node.span
+    else:
+        surface_dz_mm = 0.25
+        dz_span = form.span
+
+    def _req_len(key: str) -> tuple[float, SourceSpan]:
+        raw = _require_kw(kw_map, key, f"geometry {model_sym.name}", form.span)
+        node = _to_expr_node(_resolve_value(raw, env), raw.span)
+        val = normalize_length_mm(node)
+        if val <= 0.0:
+            raise CurdlValidationError(f":{key} must be > 0mm, got {val}", node.span)
+        return val, node.span
+
+    diameter_mm: float | None = None
+    height_mm: float | None = None
+    length_mm: float | None = None
+    width_mm: float | None = None
+    base_mm: float | None = None
+    top_mm: float = 0.0
+    half_thickness_mm: float
+
+    if canonical_model == "plug_1d":
+        half_thickness_mm, _ = _req_len("half-thickness")
+    elif canonical_model == "wheel":
+        diameter_mm, _ = _req_len("diameter")
+        height_mm, _ = _req_len("height")
+        half_thickness_mm = compute_max_depth_mm(
+            "wheel", diameter_mm=diameter_mm, height_mm=height_mm
         )
+    elif canonical_model == "log":
+        diameter_mm, _ = _req_len("diameter")
+        length_mm, _ = _req_len("length")
+        half_thickness_mm = compute_max_depth_mm(
+            "log", diameter_mm=diameter_mm, length_mm=length_mm
+        )
+    elif canonical_model == "sphere":
+        diameter_mm, _ = _req_len("diameter")
+        half_thickness_mm = compute_max_depth_mm("sphere", diameter_mm=diameter_mm)
+    elif canonical_model == "brick":
+        length_mm, _ = _req_len("length")
+        width_mm, _ = _req_len("width")
+        height_mm, _ = _req_len("height")
+        half_thickness_mm = compute_max_depth_mm(
+            "brick", length_mm=length_mm, width_mm=width_mm, height_mm=height_mm
+        )
+    elif canonical_model == "pyramid":
+        base_mm, _ = _req_len("base")
+        height_mm, _ = _req_len("height")
+        if "top" in kw_map:
+            top_raw, _ = kw_map["top"]
+            top_node = _to_expr_node(_resolve_value(top_raw, env), top_raw.span)
+            top_mm = normalize_length_mm(top_node)
+            if top_mm < 0.0 or top_mm > base_mm:
+                raise CurdlValidationError(
+                    f":top must satisfy 0mm <= top <= base ({base_mm}mm), got {top_mm}mm",
+                    top_node.span,
+                )
+        half_thickness_mm = compute_max_depth_mm(
+            "pyramid", base_mm=base_mm, top_mm=top_mm, height_mm=height_mm
+        )
+    else:  # pragma: no cover
+        raise CurdlValidationError(
+            f"Unsupported geometry model {canonical_model!r}", model_sym.span
+        )
+
     if n_shells < 2:
         raise CurdlValidationError(f"shells must be >= 2, got {n_shells}", form.span)
     if surface_dz_mm <= 0.0 or surface_dz_mm >= half_thickness_mm:
         raise CurdlValidationError(
-            f"surface-dz must satisfy 0 < surface-dz < half-thickness, "
-            f"got {surface_dz_mm} vs {half_thickness_mm}",
-            dz_node.span,
+            f"surface-dz must satisfy 0 < surface-dz < max-depth ({half_thickness_mm}mm), "
+            f"got {surface_dz_mm}mm",
+            dz_span,
         )
     return GeometryDef(
-        model="plug_1d",
+        model=canonical_model,
         half_thickness_mm=half_thickness_mm,
         n_shells=n_shells,
         surface_dz_mm=surface_dz_mm,
+        diameter_mm=diameter_mm,
+        height_mm=height_mm,
+        length_mm=length_mm,
+        width_mm=width_mm,
+        base_mm=base_mm,
+        top_mm=top_mm,
     )
 
 
@@ -1495,14 +1581,6 @@ def _apply_sweep_override(
     if parts[0] == "geometry" and len(parts) == 2:
         field = parts[1]
         geo = recipe.geometry
-        if field == "half-thickness":
-            v = normalize_length_mm(_to_expr_node(evaluated, val_node.span))
-            if v <= 0.0 or v <= geo.surface_dz_mm:
-                raise CurdlValidationError(
-                    f"half-thickness must be > surface-dz ({geo.surface_dz_mm}), got {v}",
-                    val_node.span,
-                )
-            return replace(recipe, geometry=replace(geo, half_thickness_mm=v)), v
         if field == "shells":
             v = _as_int(evaluated, val_node.span)
             if v < 2:
@@ -1516,6 +1594,62 @@ def _apply_sweep_override(
                     val_node.span,
                 )
             return replace(recipe, geometry=replace(geo, surface_dz_mm=v)), v
+
+        dim_map = {
+            "half-thickness": ("half_thickness_mm", {"plug_1d"}),
+            "diameter": ("diameter_mm", {"wheel", "log", "sphere"}),
+            "height": ("height_mm", {"wheel", "brick", "pyramid"}),
+            "length": ("length_mm", {"log", "brick"}),
+            "width": ("width_mm", {"brick"}),
+            "base": ("base_mm", {"pyramid"}),
+            "top": ("top_mm", {"pyramid"}),
+        }
+        if field in dim_map:
+            attr_name, valid_models = dim_map[field]
+            if geo.model not in valid_models:
+                raise CurdlValidationError(
+                    f"geometry field ':{field}' is not valid for shape {geo.model!r}",
+                    sel_span,
+                )
+            v = normalize_length_mm(_to_expr_node(evaluated, val_node.span))
+            if field == "top":
+                assert geo.base_mm is not None
+                if v < 0.0 or v > geo.base_mm:
+                    raise CurdlValidationError(
+                        f"top must satisfy 0 <= top <= base ({geo.base_mm}mm), got {v}mm",
+                        val_node.span,
+                    )
+            elif v <= 0.0:
+                raise CurdlValidationError(f"{field} must be > 0mm, got {v}", val_node.span)
+
+            updated = replace(geo, **{attr_name: v})
+            if (
+                geo.model == "pyramid"
+                and updated.base_mm is not None
+                and updated.top_mm > updated.base_mm
+            ):
+                raise CurdlValidationError(
+                    f"pyramid base ({updated.base_mm}mm) must be >= top ({updated.top_mm}mm)",
+                    val_node.span,
+                )
+            new_depth = compute_max_depth_mm(
+                updated.model,
+                half_thickness_mm=updated.half_thickness_mm,
+                diameter_mm=updated.diameter_mm,
+                height_mm=updated.height_mm,
+                length_mm=updated.length_mm,
+                width_mm=updated.width_mm,
+                base_mm=updated.base_mm,
+                top_mm=updated.top_mm,
+            )
+            if new_depth <= updated.surface_dz_mm:
+                raise CurdlValidationError(
+                    f"geometry max-depth ({new_depth}mm) must be > "
+                    f"surface-dz ({updated.surface_dz_mm}mm)",
+                    val_node.span,
+                )
+            return replace(recipe, geometry=replace(updated, half_thickness_mm=new_depth)), v
+
         raise CurdlEvalError(f"Unknown geometry field ':{selector}'", sel_span)
 
     if parts[0] == "guards" and len(parts) == 2:

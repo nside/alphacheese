@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from alphacheese_py.sim.grid import SUPPORTED_SHAPES, compute_max_depth_mm
 from alphacheese_py.sim.kinetics import StrainKinetics
 
 
@@ -12,6 +13,13 @@ class GeometrySpec:
     half_thickness_mm: float = 20.0
     n_shells: int = 10
     surface_dz_mm: float = 0.25
+    shape: str = "plug_1d"
+    diameter_mm: float | None = None
+    height_mm: float | None = None
+    length_mm: float | None = None
+    width_mm: float | None = None
+    base_mm: float | None = None
+    top_mm: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -188,12 +196,41 @@ def recipe_from_manifest(manifest: dict) -> RecipeSpec:
     """Construct a simulator `RecipeSpec` from a canonical `curdl` manifest dict."""
     payload = manifest["scientific_payload"]
     geom_d = payload["geometry"]
-    if geom_d.get("model", "plug_1d") != "plug_1d":
-        raise ValueError(f"Unsupported geometry model: {geom_d.get('model')}")
+    shape = str(geom_d.get("model", "plug_1d"))
+    if shape not in SUPPORTED_SHAPES:
+        raise ValueError(
+            f"Unsupported geometry model: {shape!r} (expected one of {SUPPORTED_SHAPES})"
+        )
+    diameter_mm = None if geom_d.get("diameter_mm") is None else float(geom_d["diameter_mm"])
+    height_mm = None if geom_d.get("height_mm") is None else float(geom_d["height_mm"])
+    length_mm = None if geom_d.get("length_mm") is None else float(geom_d["length_mm"])
+    width_mm = None if geom_d.get("width_mm") is None else float(geom_d["width_mm"])
+    base_mm = None if geom_d.get("base_mm") is None else float(geom_d["base_mm"])
+    top_mm = 0.0 if geom_d.get("top_mm") is None else float(geom_d["top_mm"])
+    half_thickness_mm = (
+        float(geom_d["half_thickness_mm"])
+        if geom_d.get("half_thickness_mm") is not None
+        else compute_max_depth_mm(
+            shape,
+            diameter_mm=diameter_mm,
+            height_mm=height_mm,
+            length_mm=length_mm,
+            width_mm=width_mm,
+            base_mm=base_mm,
+            top_mm=top_mm,
+        )
+    )
     geometry = GeometrySpec(
-        half_thickness_mm=float(geom_d["half_thickness_mm"]),
+        half_thickness_mm=half_thickness_mm,
         n_shells=int(geom_d["n_shells"]),
         surface_dz_mm=float(geom_d["surface_dz_mm"]),
+        shape=shape,
+        diameter_mm=diameter_mm,
+        height_mm=height_mm,
+        length_mm=length_mm,
+        width_mm=width_mm,
+        base_mm=base_mm,
+        top_mm=top_mm,
     )
 
     sub_d = payload["substrate"]

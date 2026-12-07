@@ -30,6 +30,7 @@ def write_simulation_artifacts(
         t_h=sim.t_h,
         z_mm=sim.grid.z_mm,
         dz_mm=sim.grid.dz_mm,
+        volume_weights=sim.grid.volume_weights,
         biomass=sim.biomass,
         solutes=sim.solutes,
         ph=sim.ph,
@@ -45,11 +46,13 @@ def write_simulation_artifacts(
 
     # 2. slices_final.parquet
     slice_rows: list[dict] = []
+    vol_weights = sim.grid.volume_weights
     for z in range(sim.grid.n_shells):
         row: dict[str, object] = {
             "shell": z,
             "z_mm": float(sim.grid.z_mm[z]),
             "dz_mm": float(sim.grid.dz_mm[z]),
+            "volume_weight": float(vol_weights[z]),
             "ph": float(sim.ph[-1, z]),
             "aw": float(sim.aw[-1, z]),
             "moisture": float(sim.moisture[-1, z]),
@@ -85,10 +88,24 @@ def write_simulation_artifacts(
     pq.write_table(pa.Table.from_pylist(voc_rows), voc_path)
     written["voc_profile_parquet"] = voc_path
 
-    # 4. guards.json (includes summary metrics + aroma calibration if scored)
+    # 4. guards.json (includes summary metrics + geometry S/V + aroma calibration if scored)
+    geom_summary: dict[str, object] = {
+        "shape": sim.grid.shape,
+        "max_depth_mm": round(sim.grid.length_m * 1e3, 3),
+        "n_shells": sim.grid.n_shells,
+        "sv_ratio_per_m": round(sim.grid.sv_ratio_per_m, 3),
+    }
+    if sim.grid.total_volume_cm3 is not None:
+        geom_summary["volume_cm3"] = round(sim.grid.total_volume_cm3, 2)
+    if sim.grid.surface_area_cm2 is not None:
+        geom_summary["surface_area_cm2"] = round(sim.grid.surface_area_cm2, 2)
+    if sim.grid.est_mass_g is not None:
+        geom_summary["est_mass_g"] = round(sim.grid.est_mass_g, 1)
+
     payload: dict[str, object] = {
         "recipe_id": sim.recipe.id,
         "display_name": sim.recipe.display_name,
+        "geometry": geom_summary,
         "guards": sim.guards,
         "stats": sim.stats,
         "final_state": {

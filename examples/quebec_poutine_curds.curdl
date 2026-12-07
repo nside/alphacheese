@@ -1,6 +1,6 @@
 ;; Quebec Squeaky Poutine Cheese Curds (Fromage en Grains / Couic-Couic)
 ;;
-;; Fresh, unaged Cheddared curd nuggets (~18 mm diameter -> 9 mm half-thickness)
+;; Fresh, unaged Cheddared curd nuggets (~18 mm diameter spheres, exact S/V = 3/R)
 ;; consumed within 24 hours at room temperature (~20 C, never refrigerated before
 ;; serving) so intact calcium-paracasein strands retain their elastic squeak.
 ;;
@@ -26,7 +26,7 @@
   :seed 42
   :expected-family "gouda_cheddar"
   :display-name "Quebec Squeaky Poutine Cheese Curds (Fromage en Grains, 24h Fresh)"
-  (geometry plug-1d :half-thickness 9mm :shells 10 :surface-dz 0.25mm)
+  (geometry sphere :diameter 18mm)
   (substrate :lactose 34mM :citrate 9mM :moisture 0.46 :fat 0.31 :nacl 0.0%)
   (consortium
     ;; Classic mesophilic Cheddar starter pair + light thermophilic booster for 38.5 C scald
@@ -38,14 +38,14 @@
     (stage scald-and-cook      :for 2.5h :temp (ramp 32C 38.5C :over 1.5h) :rh 95% :max-dt 0.25h)
     ;; 2. Warm cheddaring (slab stacking to align casein fibers & drive pH toward ~5.25)
     (stage cheddaring          :for 3.5h :temp 36.5C :rh 95% :max-dt 0.25h)
-    ;; 3. Milling into ~18 mm nuggets + salting while cooling toward room temperature
-    (stage milling-and-salting :for 2h   :temp (ramp 35C 22C :over 2h) :rh 92% :brine 8.5% :max-dt 0.25h)
+    ;; 3. Milling into ~18 mm spherical nuggets + salting while cooling toward room temperature
+    (stage milling-and-salting :for 2h   :temp (ramp 35C 22C :over 2h) :rh 92% :brine 4.5% :max-dt 0.25h)
     ;; 4. Room-temperature Quebec depanneur counter hold (24h total fresh squeak window)
     (stage counter-bag-fresh   :for 16h  :temp 20C :rh 90% :max-dt 0.5h))
   guards-poutine-curds)
 
-;; 2x2 sweep exploring cheddaring temperature x salting strength on 24h squeak pH & fresh aroma
+;; 2x2 sweep exploring curd nugget diameter x salting strength on 24h squeak pH & fresh aroma
 (sweep quebec-curd-squeak-grid
   :base quebec-poutine-curds
-  :axes ((:schedule.cheddaring.temp [35C 38C])
-         (:schedule.milling-and-salting.brine [6.0% 10.0%])))
+  :axes ((:geometry.diameter [16mm 22mm])
+         (:schedule.milling-and-salting.brine [3.5% 5.0%])))

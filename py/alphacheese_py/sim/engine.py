@@ -162,6 +162,13 @@ def run_simulation(
         half_thickness_mm=recipe.geometry.half_thickness_mm,
         n_shells=recipe.geometry.n_shells,
         surface_dz_mm=recipe.geometry.surface_dz_mm,
+        shape=recipe.geometry.shape,
+        diameter_mm=recipe.geometry.diameter_mm,
+        height_mm=recipe.geometry.height_mm,
+        length_mm=recipe.geometry.length_mm,
+        width_mm=recipe.geometry.width_mm,
+        base_mm=recipe.geometry.base_mm,
+        top_mm=recipe.geometry.top_mm,
     )
     nz = grid.n_shells
     ns = len(recipe.cultures)

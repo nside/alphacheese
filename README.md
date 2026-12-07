@@ -41,7 +41,7 @@ uv run ruff check .
 
 ## What `curdl` Looks Like
 
-`curdl` is a pure, total declarative S-expression DSL with attached SI unit literals (`20mm`, `13C`, `94%`, `8.2%`, `34mM`, `0.05g-dw/L`, `35ppm`, `24h`, `58.5d`), first-class `(culture ...)` definitions in `stdlib/cultures.curdl`, time curves (`ramp`, `pulse`, `every`), mandatory safety guards, and Cartesian sweeps:
+`curdl` is a pure, total declarative S-expression DSL with attached SI unit literals (`20mm`, `13C`, `94%`, `8.2%`, `34mM`, `0.05g-dw/L`, `35ppm`, `24h`, `58.5d`), first-class `(culture ...)` definitions in `stdlib/cultures.curdl`, real cheese shapes (`wheel`, `log`, `sphere`, `brick`, `pyramid`, and `plug-1d` with exact $S/V$ and mass estimates), time curves (`ramp`, `pulse`, `every`), mandatory safety guards, and Cartesian sweeps:
 
 ```scheme
 (use "stdlib/cultures.curdl")
@@ -130,7 +130,7 @@ alphacheese/
     │   ├── ingest/              # SHA-256 downloader, registry builders, SBML -> Parquet compiler
     │   ├── sim/                 # 1D stretched-grid dFBA, pH buffer, Layer B aroma, partitioning
     │   └── aroma/               # OpenPOM catalogue lookup & landmark calibration scorer
-    └── tests/                   # 75 automated unit, compiler, offline-ingest, and end-to-end tests
+    └── tests/                   # 91 automated unit, shape, compiler, offline-ingest, and end-to-end tests
 ```
 
 `data/raw/`, `data/compiled/`, `runs/`, and `*.npz` are gitignored to keep the repo small and avoid redistributing large third-party SBML archives; `uv run alphacheese ingest` reproduces `data/` deterministically via SHA-256 verification.
@@ -139,7 +139,7 @@ alphacheese/
 
 ## Verified Benchmarks & Validation Gates
 
-Measured on a 16-core Apple Silicon Mac (`uv run pytest` — **75/75 passing**, `uv run ruff check .` — **0 errors**):
+Measured on a 16-core Apple Silicon Mac (`uv run pytest` — **91/91 passing**, `uv run ruff check .` — **0 errors**):
 
 - **24h Acidification & Conservation:** *L. lactis* drops core pH from `6.65 → 5.15`, exact homolactic carbon stoichiometry (`ΔLac/ΔLcts = 3.80 ≤ 4.00`), zero negative concentrations, `0` infeasible LPs.
 - **Two-Stage Rind Succession:** *L. lactis* acidifies paste and suppresses *B. linens* through day 5, until surface *D. hansenii* depletes lactate and raises surface pH `> 6.0`, unlocking a `343×` *B. linens* bloom (verified with a yeast-free negative control).
