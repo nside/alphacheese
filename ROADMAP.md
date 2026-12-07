@@ -32,19 +32,19 @@ A practical, staged roadmap from pure-software screening to wet-lab pilot cheese
 
 ---
 
-## Milestone 2 — Cross-Kingdom Discovery Sweep & Wet-Lab Shortlist (Next)
+## Milestone 2 — Cross-Kingdom Discovery Sweep & Wet-Lab Shortlist (Complete)
 
-- [ ] Add purchasable starter culture mapping (`registry/commercial_cultures.toml` mapping allowlisted GEMs -> real vendor starter SKUs & inoculation notes)
-- [ ] Build Pareto novelty & desirability ranker (`py/alphacheese_py/rank/`):
-  - Goldilocks novelty distance (between known cheese families, not bizarre non-cheese space)
-  - Desirable cheese-aroma OpenPOM axes vs. `NH3`/`H2S`/rancidity defect penalties
+- [x] Add purchasable starter culture mapping (`registry/commercial_cultures.toml` mapping all 14 allowlisted GEMs -> real vendor starter SKUs & 3 L inoculation notes)
+- [x] Build Pareto novelty & desirability ranker (`py/alphacheese_py/rank/` + `curdl rank`):
+  - Goldilocks novelty distance + inter-family bridging bonus (between known cheese families, not bizarre non-cheese space)
+  - Desirable cheese-aroma OpenPOM descriptors vs. `NH3`/`H2S`/off-note defect penalties
   - Ecological stability & cross-feeding diversity metrics
-  - Output `ranked_candidates.parquet` + human-readable **wet-lab pilot batch cards**
-- [ ] Run first cross-kingdom discovery sweep (e.g., alpine/bloomy, washed/propionic, yeast/adjunct hybrids) and generate a 10–20 recipe wet-lab shortlist
+  - Output `ranked_candidates.parquet` + hardware-agnostic **3 L wet-lab pilot batch cards**
+- [x] Run first 24-recipe cross-kingdom discovery sweep (`examples/cross_kingdom_discovery.curdl` across 6 hybrid families & 4 shapes) and generate a Pareto-ranked wet-lab shortlist
 
 ---
 
-## Milestone 3 — Longitudinal Calibration & Wet-Lab Feedback Loop
+## Milestone 3 — Longitudinal Calibration & Wet-Lab Feedback Loop (Next)
 
 - [ ] Fit/cross-validate Layer A + Layer B time-series against open longitudinal datasets (`mi_cheese` Tier 1 1-year Cheddar CSV & INRAE TANGO HPLC)
 - [ ] Add a structured wet-lab batch log schema (`pH` at 24h / 7d / 30d, rind/core observations, sensory descriptors, optional GC-MS)

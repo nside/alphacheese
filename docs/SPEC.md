@@ -18,8 +18,8 @@ Draft v0.2 incorporates all empirical findings from the live V0 feasibility audi
 |---|---|---|
 | **Spike 0 (Python + `highspy`)** | Offline SBML $\rightarrow$ Parquet IR compiler; 1D stretched-grid Crank-Nicolson + warm-started `highspy` Layer A dFBA; Layer B aroma kinetics + 2-phase water/fat $\log P$ + Henry's law $K_{aw}(T)$; OpenPOM landmark scorer; 4 automated validation gates + 60-day benchmark. | **Complete** |
 | **Milestone 1 (`curdl` in Python + `stdlib/`)** | Hand-written declarative S-expression compiler (`use`, `def`, `culture`, `geometry`, `substrate`, `consortium`, `schedule`, time curves `ramp`/`pulse`/`every`, `guards`, `recipe`, Cartesian `sweep`), `stdlib/` modules (`cultures`, `substrates`, `caves`, `classics`), SHA-256 allowlist & canonical `manifest.json` lockfile (`curdl check/lock/run/sweep`). | **Complete** |
-| **Milestone 2 (Discovery Sweep & Ranker)** | Multi-axis cross-kingdom sweeps, purchasable commercial starter mapping, Pareto Goldilocks novelty + desirability + defect ranker (`ranked_candidates.parquet` + wet-lab pilot batch cards). | Next |
-| **Milestone 3 (Longitudinal Calibration & Wet-Lab Loop)** | Longitudinal fitting against `mi_cheese` Tier 1 Cheddar / INRAE TANGO HPLC + structured wet-lab batch log feedback. | Planned |
+| **Milestone 2 (Discovery Sweep & Ranker)** | Multi-axis cross-kingdom sweeps (`--all-sweeps --workers`), purchasable commercial starter mapping (`registry/commercial_cultures.toml`), Pareto Goldilocks novelty + desirability + defect ranker (`curdl rank` -> `ranked_candidates.parquet` + 3 L hardware-agnostic wet-lab pilot batch cards). | **Complete** |
+| **Milestone 3 (Longitudinal Calibration & Wet-Lab Loop)** | Longitudinal fitting against `mi_cheese` Tier 1 Cheddar / INRAE TANGO HPLC + structured wet-lab batch log feedback. | Next |
 | **V0.2+ Optional Extensions** | Higher-order `curdl` forms (`fn`, `map`, `let`, `merge`), optional Rust `curdl` / `dfba-sim` (`highs` v2.4.0) port, `pom-mix` (PyTorch Geometric), AGORA2 models (*L. helveticus*, *L. mesenteroides*), 2D axisymmetric wheel geometry. | Deferred |
 
 ---

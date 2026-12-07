@@ -1,0 +1,156 @@
+;; AlphaCheese V0 Cross-Kingdom Discovery Suite (24 Candidates across 6 Hybrid Families)
+;;
+;; All 6 base geometries are sized for ~300-420 g pilot cheeses (matching a 3 L whole-milk
+;; batch in a Fromaggio smart cheese maker or standard 4 L stovetop vat + ripening cave).
+;;
+;; Run in parallel across 12 workers, then Pareto-rank & emit 3 L pilot batch cards:
+;;   cd py
+;;   uv run curdl sweep ../examples/cross_kingdom_discovery.curdl --all-sweeps --allow-culled --workers 12 --out ../runs/discovery_v0
+;;   uv run curdl rank ../runs/discovery_v0 --top 12 --milk-liters 3.0 --out ../runs/discovery_v0_ranked
+
+(use "stdlib/cultures.curdl")
+(use "stdlib/substrates.curdl")
+(use "stdlib/caves.curdl")
+
+;; 1. Alpine-Bloomy Hybrid Wheel (~382 g): nutty propionic core + velvety white mushroom rind
+(recipe alpine-bloomy-wheel
+  :version "0.1"
+  :seed 42
+  :display-name "Alpine-Bloomy Hybrid Wheel (P. freudenreichii + G. candidum + P. camemberti)"
+  (geometry wheel :diameter 105mm :height 42mm)
+  curd-semi-soft
+  (consortium
+    (strain lactococcus-lactis-inf517              :at :paste   :init 0.05g-dw/L)
+    (strain propionibacterium-freudenreichii-tango :at :paste   :init 0.03g-dw/L)
+    (strain geotrichum-candidum-lu2021             :at :surface :init 0.01g-dw/L)
+    (strain penicillium-camemberti-sysbio          :at :surface :init 0.05g-dw/L))
+  (schedule
+    (stage acidification :for 24h :temp 32C   :rh 90% :max-dt 0.5h)
+    (stage brining       :for 8h  :temp 12C   :rh 90% :brine 6.5% :max-dt 1h)
+    (stage warm-room     :for 14d :temp 21C   :rh 88% :max-dt 6h)
+    (stage bloomy-cellar :for 26d :temp 11.5C :rh 92% :max-dt 6h))
+  guards-standard)
+
+(sweep sweep-alpine-bloomy
+  :base alpine-bloomy-wheel
+  :axes ((:schedule.warm-room.for [10d 18d])
+         (:schedule.bloomy-cellar.temp [10.5C 12.5C])))
+
+;; 2. Washed-Alpine Hybrid Wheel (~419 g): Appenzeller/Tilsit-inspired nutty core + red smear
+(recipe washed-alpine-wheel
+  :version "0.1"
+  :seed 42
+  :display-name "Washed-Alpine Hybrid Wheel (Thermophilic + P. freudenreichii + D. hansenii + B. linens)"
+  (geometry wheel :diameter 110mm :height 42mm)
+  curd-semi-soft
+  (consortium
+    (strain lactococcus-lactis-inf517              :at :paste   :init 0.04g-dw/L)
+    (strain streptococcus-thermophilus-chcc4895    :at :paste   :init 0.025g-dw/L)
+    (strain propionibacterium-freudenreichii-tango :at :paste   :init 0.03g-dw/L)
+    (strain debaryomyces-hansenii-lu2021           :at :surface :init 0.025g-dw/L)
+    (strain brevibacterium-linens-smq1335          :at :surface :init 0.015g-dw/L))
+  (schedule
+    (stage acidification :for 24h :temp 33C   :rh 90% :max-dt 0.5h)
+    (stage brining       :for 8h  :temp 13C   :rh 92% :brine 6.0% :max-dt 1h)
+    (stage warm-room     :for 14d :temp 21.5C :rh 88% :max-dt 6h)
+    (stage smear-cellar  :for 26d :temp 13C   :rh 94% :wash (every 4d (brine 4%)) :max-dt 6h))
+  guards-standard)
+
+(sweep sweep-washed-alpine
+  :base washed-alpine-wheel
+  :axes ((:schedule.warm-room.temp [19C 22.5C])
+         (:schedule.smear-cellar.rh [90% 95%])))
+
+;; 3. Blue-Smear Drum (~405 g): pierced P. roqueforti veins + washed D. hansenii / B. linens rind
+(recipe blue-smear-drum
+  :version "0.1"
+  :seed 42
+  :display-name "Blue-Smear Hybrid Drum (P. roqueforti Veins + D. hansenii + B. linens Rind)"
+  (geometry wheel :diameter 92mm :height 58mm)
+  curd-blue
+  (consortium
+    (strain lactococcus-lactis-inf517     :at :paste   :init 0.05g-dw/L)
+    (strain penicillium-roqueforti-sysbio :at :veins   :init 0.025g-dw/L)
+    (strain debaryomyces-hansenii-lu2021  :at :surface :init 0.025g-dw/L)
+    (strain brevibacterium-linens-smq1335 :at :surface :init 0.015g-dw/L))
+  (schedule
+    (stage acidification  :for 24h :temp 29C   :rh 90% :max-dt 0.5h)
+    (stage salting        :for 10h :temp 11C   :rh 92% :brine 9.5% :max-dt 1h)
+    (stage blue-and-smear :for 42d :temp 11.5C :rh 93% :o2-veins true :max-dt 6h))
+  guards-standard)
+
+(sweep sweep-blue-smear
+  :base blue-smear-drum
+  :axes ((:schedule.blue-and-smear.temp [10.5C 13C])
+         (:schedule.salting.brine [8.0% 11.0%])))
+
+;; 4. Savory-Bloomy Log (~340 g): Sainte-Maure-style log with S. xylosus + P. camemberti rind
+(recipe savory-bloomy-log
+  :version "0.1"
+  :seed 42
+  :display-name "Savory-Bloomy Log (G. candidum + P. camemberti + S. xylosus)"
+  (geometry log :diameter 50mm :length 165mm)
+  curd-soft
+  (consortium
+    (strain lactococcus-lactis-inf517      :at :paste   :init 0.05g-dw/L)
+    (strain geotrichum-candidum-lu2021     :at :surface :init 0.012g-dw/L)
+    (strain penicillium-camemberti-sysbio  :at :surface :init 0.05g-dw/L)
+    (strain staphylococcus-xylosus-hkuopl8 :at :surface :init 0.02g-dw/L))
+  (schedule
+    (stage acidification :for 24h :temp 28C :rh 90% :max-dt 0.5h)
+    (stage salting       :for 6h  :temp 12C :rh 92% :brine 5.5% :max-dt 1h)
+    (stage log-cellar    :for 32d :temp 12C :rh 92% :max-dt 5h))
+  guards-standard)
+
+(sweep sweep-savory-bloomy-log
+  :base savory-bloomy-log
+  :axes ((:geometry.diameter [45mm 58mm])
+         (:schedule.log-cellar.temp [11C 13.5C])))
+
+;; 5. Fruity-Alpine Pyramid (~300 g): Valencay pyramid with K. lactis yeast rind + propionic core
+(recipe fruity-alpine-pyramid
+  :version "0.1"
+  :seed 42
+  :display-name "Fruity-Alpine Pyramid (P. freudenreichii + K. lactis + G. candidum)"
+  (geometry pyramid :base 82mm :top 36mm :height 78mm)
+  curd-semi-soft
+  (consortium
+    (strain lactococcus-lactis-inf517              :at :paste   :init 0.05g-dw/L)
+    (strain propionibacterium-freudenreichii-tango :at :paste   :init 0.03g-dw/L)
+    (strain kluyveromyces-lactis-lu2021            :at :surface :init 0.025g-dw/L)
+    (strain geotrichum-candidum-lu2021             :at :surface :init 0.015g-dw/L))
+  (schedule
+    (stage acidification :for 24h :temp 31C :rh 90% :max-dt 0.5h)
+    (stage brining       :for 6h  :temp 12C :rh 90% :brine 6.0% :max-dt 1h)
+    (stage warm-room     :for 12d :temp 21C :rh 88% :max-dt 6h)
+    (stage yeast-cellar  :for 28d :temp 12C :rh 92% :max-dt 6h))
+  guards-standard)
+
+(sweep sweep-fruity-alpine-pyramid
+  :base fruity-alpine-pyramid
+  :axes ((:schedule.warm-room.temp [18C 22C])
+         (:geometry.base [75mm 90mm])))
+
+;; 6. Cider-Washed NSLAB Brick (~417 g): Taleggio-style brick with L. plantarum + S. cerevisiae + S. xylosus
+(recipe cider-washed-brick
+  :version "0.1"
+  :seed 42
+  :display-name "Cider-Washed NSLAB Brick (L. plantarum + S. cerevisiae + D. hansenii + S. xylosus)"
+  (geometry brick :length 105mm :width 105mm :height 36mm)
+  curd-semi-hard
+  (consortium
+    (strain lactococcus-lactis-inf517           :at :paste   :init 0.05g-dw/L)
+    (strain lactiplantibacillus-plantarum-tango :at :paste   :init 0.025g-dw/L)
+    (strain saccharomyces-cerevisiae-yeast9     :at :surface :init 0.025g-dw/L)
+    (strain debaryomyces-hansenii-lu2021        :at :surface :init 0.02g-dw/L)
+    (strain staphylococcus-xylosus-hkuopl8      :at :surface :init 0.02g-dw/L))
+  (schedule
+    (stage acidification :for 24h :temp 30C :rh 88% :max-dt 0.5h)
+    (stage brining       :for 8h  :temp 13C :rh 90% :brine 7.5% :max-dt 1h)
+    (stage cider-aging   :for 42d :temp 13C :rh 92% :wash (every 5d (brine 4%)) :max-dt 6h))
+  guards-standard)
+
+(sweep sweep-cider-washed-brick
+  :base cider-washed-brick
+  :axes ((:schedule.cider-aging.temp [11.5C 14C])
+         (:schedule.cider-aging.rh [88% 94%])))

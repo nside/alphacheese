@@ -1,0 +1,173 @@
+# Commercial Cheesemaking Culture SKU Mapping (V0.2)
+#
+# Maps each allowlisted GEM strain_id in registry/gras_allowlist.toml to real,
+# commercially purchasable retail/artisan cheesemaking cultures and practical
+# 3 L pilot-batch dosing notes (suitable for Fromaggio 3 L batches or stovetop pots).
+#
+# Transparency note: Public GEMs are reference genomes representing each species/role
+# rather than proprietary vendor strain sequences. Use wet-lab pH and sensory logs
+# to calibrate strain_kinetics.toml to your specific commercial SKU.
+
+[metadata]
+schema_version = "0.2"
+reference_batch_milk_liters = 3.0
+
+[cultures.lactococcus_lactis_inf517]
+display_name = "Mesophilic Starter (L. lactis subsp. cremoris / lactis)"
+commercial_skus = [
+  "Danisco Choozit MA 11 (homofermentative mesophilic)",
+  "Danisco Choozit MM 100 (mesophilic + diacetyl aroma)",
+  "Chr. Hansen R-704 / Flora Danica",
+]
+vendors = ["Dairy Connection", "New England Cheesemaking", "The Cheesemaker"]
+dose_per_3l = "1/8 tsp (~0.15 g) DVI powder"
+application = "Sprinkle onto warm milk (30-32 C), rehydrate 3 min, stir gently."
+approximation_note = "Reference GEM is L. lactis MG1363 (iNF517); models homolactic acidification + citrate->diacetyl/acetoin."
+
+[cultures.lactococcus_lactis_chcc10675]
+display_name = "Commercial Cheddar Starter (L. lactis subsp. lactis)"
+commercial_skus = [
+  "Chr. Hansen CHCC / DVS R-604 / R-707",
+  "Danisco Choozit MA 14 / MA 16",
+]
+vendors = ["Dairy Connection", "The Cheesemaker"]
+dose_per_3l = "1/8 tsp (~0.15 g) DVI powder"
+application = "Sprinkle onto warm milk (30-32 C), rehydrate 3 min, stir gently."
+approximation_note = "Commercial Chr. Hansen starter strain gapfilled in mi_cheese; ideal for Cheddar and fresh poutine curds."
+
+[cultures.streptococcus_thermophilus_chcc4895]
+display_name = "Thermophilic Starter (Streptococcus thermophilus)"
+commercial_skus = [
+  "Danisco Choozit TA 61 / TA 60",
+  "Chr. Hansen TCC-3 / STI-12",
+]
+vendors = ["Dairy Connection", "New England Cheesemaking", "The Cheesemaker"]
+dose_per_3l = "1/8 tsp (~0.12 g) DVI powder"
+application = "Add to milk at 32-36 C before high-scald cooking (38-52 C)."
+approximation_note = "Commercial Chr. Hansen thermophilic starter; stays active through Swiss/curd scalding temperatures."
+
+[cultures.propionibacterium_freudenreichii_tango]
+display_name = "Swiss Eye-Former (Propionibacterium freudenreichii)"
+commercial_skus = [
+  "Danisco Choozit Eyes / Propionici (PS)",
+  "Chr. Hansen PS-4",
+  "New England Cheesemaking Propionic Shermanii",
+]
+vendors = ["Dairy Connection", "New England Cheesemaking", "The Cheesemaker"]
+dose_per_3l = "1/16 tsp (~0.06 g) DVI powder"
+application = "Stir into milk alongside primary starter; requires warm-room stage (20-23 C) for eye/propionate formation."
+approximation_note = "Reference GEM is CIRM-BIA 1 (INRAE TANGO); models anaerobic Wood-Werkman lactate->propionate+CO2."
+
+[cultures.lactiplantibacillus_plantarum_tango]
+display_name = "NSLAB Adjunct (Lactiplantibacillus plantarum)"
+commercial_skus = [
+  "Danisco Holdbac / Choozit L. plantarum adjunct",
+  "Lallemand / commercial dairy L. plantarum adjunct",
+]
+vendors = ["Dairy Connection", "Specialty Dairy Culture Suppliers"]
+dose_per_3l = "1/16 tsp (~0.06 g) DVI powder"
+application = "Add to milk with primary mesophilic starter to deepen aged savory/proteolytic notes."
+approximation_note = "Reference GEM from INRAE TANGO; represents non-starter lactic acid bacteria ripening adjuncts."
+
+[cultures.brevibacterium_linens_smq1335]
+display_name = "Washed-Rind Smear Bacterium (Brevibacterium linens)"
+commercial_skus = [
+  "Danisco Choozit PLA (B. linens blend)",
+  "Danisco Choozit SR 3 / BL",
+  "New England Cheesemaking B. linens (Aroma B / Red Smear)",
+]
+vendors = ["Dairy Connection", "New England Cheesemaking", "The Cheesemaker"]
+dose_per_3l = "1/32 tsp (~0.03 g) in 100 mL 3-5% sterile wash brine"
+application = "Mist or wash rind surface starting day 2-3 after brining (needs yeast deacidification first to bloom)."
+approximation_note = "Commercial dairy smear isolate SMQ-1335; obligate aerobe producing orange-red rind + sulfur/savory volatiles."
+
+[cultures.brevibacterium_linens_bs258]
+display_name = "Washed-Rind Smear Bacterium (B. linens alt strain)"
+commercial_skus = [
+  "Danisco Choozit SR 3",
+  "Chr. Hansen DVS B. linens",
+]
+vendors = ["Dairy Connection", "The Cheesemaker"]
+dose_per_3l = "1/32 tsp (~0.03 g) in 100 mL 3-5% sterile wash brine"
+application = "Mist or wash rind surface after salting alongside D. hansenii or G. candidum."
+approximation_note = "Alternative B. linens smear reference genome (BS258)."
+
+[cultures.staphylococcus_xylosus_hkuopl8]
+display_name = "Halotolerant Smear Adjunct (Staphylococcus xylosus)"
+commercial_skus = [
+  "Danisco Choozit SX / PLA smear blend (contains S. xylosus)",
+  "Chr. Hansen SWING / Bactoferm S. xylosus (dairy-grade)",
+]
+vendors = ["Dairy Connection", "Specialty Dairy Culture Suppliers"]
+dose_per_3l = "1/32 tsp (~0.03 g) in 100 mL 3% surface wash brine"
+application = "Apply to rind surface after salting; contributes nutty/buttery/savory smear complexity without heavy sulfur."
+approximation_note = "Reference S. xylosus genome; halotolerant surface adjunct common in French washed-rind consortia."
+
+[cultures.debaryomyces_hansenii_lu2021]
+display_name = "Halotolerant Rind Yeast (Debaryomyces hansenii)"
+commercial_skus = [
+  "Danisco Choozit DH (Debaryomyces hansenii)",
+  "Danisco Choozit LAF 3 / PLA blend (includes D. hansenii)",
+]
+vendors = ["Dairy Connection", "The Cheesemaker"]
+dose_per_3l = "1/32 tsp (~0.04 g) in milk OR 100 mL 3% rind spray"
+application = "Add to milk or spray onto surface after brining; rapidly consumes surface lactate to raise rind pH > 6.0."
+approximation_note = "Reference D. hansenii yeast GEM (Lu et al. 2021); key Stage-1 rind deacidifier."
+
+[cultures.geotrichum_candidum_lu2021]
+display_name = "Bloomy / Washed Rind Yeast (Geotrichum candidum)"
+commercial_skus = [
+  "Danisco Choozit GEO 17 (yeast-like, gentle)",
+  "Danisco Choozit GEO 13 / GEO 15 (wrinkled brainy rind)",
+  "New England Cheesemaking Geotrichum Candidum",
+]
+vendors = ["Dairy Connection", "New England Cheesemaking", "The Cheesemaker"]
+dose_per_3l = "1/64 tsp (~0.02 g) in milk OR surface mist"
+application = "Add small pinch to milk or mist surface after salting; deacidifies rind and prevents slip-skin."
+approximation_note = "Reference G. candidum GEM (Lu et al. 2021); models aerobic lactate consumption + Strecker/sulfur aroma."
+
+[cultures.kluyveromyces_lactis_lu2021]
+display_name = "Dairy Aroma Yeast (Kluyveromyces lactis)"
+commercial_skus = [
+  "Danisco Choozit KL 71 (Kluyveromyces lactis)",
+  "Chr. Hansen DVS LAF / dairy yeast blend",
+]
+vendors = ["Dairy Connection", "Specialty Dairy Culture Suppliers"]
+dose_per_3l = "1/32 tsp (~0.03 g) in milk or surface spray"
+application = "Add to milk or spray onto salted rind for fruity/estery/yeasty complexity and rapid surface deacidification."
+approximation_note = "Reference K. lactis GEM (Lu et al. 2021); aerobic lactate deacidifier + fruity ester producer."
+
+[cultures.saccharomyces_cerevisiae_yeast9]
+display_name = "Brewing / Cider Wash Yeast (Saccharomyces cerevisiae)"
+commercial_skus = [
+  "Fermentis SafAle US-05 / S-04 (beer-washed rind)",
+  "Lalvin EC-1118 (champagne/cider-washed rind)",
+]
+vendors = ["Homebrew & Cheesemaking Suppliers"]
+dose_per_3l = "1/32 tsp (~0.04 g) in 100 mL beer/cider wash brine"
+application = "Apply via surface wash (e.g., 3-4% salted ale or dry cider) for yeasty/fruity washed-rind experiments."
+approximation_note = "Gold-standard Yeast9 reference genome representing beer/cider-washed cheese surface yeast."
+
+[cultures.penicillium_roqueforti_sysbio]
+display_name = "Blue Cheese Mold (Penicillium roqueforti)"
+commercial_skus = [
+  "Danisco Choozit PRB 6 (classic Roquefort, bold lipolysis)",
+  "Danisco Choozit PV (mild, creamy blue)",
+  "New England Cheesemaking Penicillium Roqueforti",
+]
+vendors = ["Dairy Connection", "New England Cheesemaking", "The Cheesemaker"]
+dose_per_3l = "1/32 tsp (~0.03 g) spore powder in milk"
+application = "Stir into milk before renneting; pierce pressed, salted wheel after day 5-7 with 2-3 mm sanitized stainless needle."
+approximation_note = "Domesticated FM164 reference GEM (mycotoxin-curated); drives lipolysis -> 2-heptanone / 2-nonanone."
+
+[cultures.penicillium_camemberti_sysbio]
+display_name = "Bloomy White Mold (Penicillium camemberti)"
+commercial_skus = [
+  "Danisco Choozit PC SAM 3 (fast, fluffy white coat)",
+  "Danisco Choozit PC ABL / Neige (dense velvety coat)",
+  "New England Cheesemaking Penicillium Candidum",
+]
+vendors = ["Dairy Connection", "New England Cheesemaking", "The Cheesemaker"]
+dose_per_3l = "1/16 tsp (~0.05 g) spore powder in milk OR 100 mL spray"
+application = "Add to milk before renneting or mist evenly onto salted surface; age at 11-12 C and 92% RH."
+approximation_note = "Domesticated FM013 reference GEM (mycotoxin-curated); drives mushroom 1-octen-3-ol + creamy surface deacidification."

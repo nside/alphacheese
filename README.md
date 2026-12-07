@@ -26,8 +26,9 @@ uv run curdl check ../stdlib/classics.curdl
 uv run curdl run ../stdlib/classics.curdl --recipe swiss-emmental
 uv run curdl run ../examples/quebec_poutine_curds.curdl --recipe quebec-poutine-curds
 
-# 5. Run a Cartesian parameter sweep
-uv run curdl sweep ../examples/washed_alpine_sweep.curdl --sweep washed-alpine-grid
+# 5. Run the 24-recipe cross-kingdom discovery sweep in parallel and generate 3 L pilot batch cards
+uv run curdl sweep ../examples/cross_kingdom_discovery.curdl --all-sweeps --allow-culled --workers 12 --out ../runs/discovery_v0
+uv run curdl rank ../runs/discovery_v0 --top 10 --milk-liters 3.0 --out ../runs/discovery_v0_ranked
 
 # 6. Run the full test suite, Spike 0 validation gates, and linter
 uv run pytest
@@ -77,7 +78,8 @@ uv run ruff check .
 - **`curdl check <file.curdl>`** — Lexes, parses, checks physical dimensions, enforces trusted `stdlib/cultures.curdl` allowlist membership, validates mandatory safety guards, and reports exact `file:line:col` diagnostics.
 - **`curdl lock <file.curdl> [--recipe NAME | --sweep NAME] --out <path>`** — Emits canonical, key-sorted SI JSON manifests (`manifest.json` / `sweep_manifest.json`) pinned with deterministic `run_sha256` digests.
 - **`curdl run <file.curdl|manifest.json> [--recipe NAME] [--out DIR]`** — Runs the 1D spatial simulator and writes `manifest.json`, `trajectory.npz`, `slices_final.parquet`, `voc_profile.parquet`, and `guards.json`.
-- **`curdl sweep <file.curdl> --sweep NAME [--out DIR]`** — Expands and executes a Cartesian sweep, writing per-point outputs plus `sweep_summary.json` and `sweep_summary.parquet`.
+- **`curdl sweep <file.curdl> [--sweep NAME | --all-sweeps] [--workers N] [--allow-culled] [--out DIR]`** — Expands and executes Cartesian sweeps in parallel across `N` workers, writing per-point outputs plus `sweep_summary.json` and `sweep_summary.parquet`.
+- **`curdl rank <run_dirs...> [--top K] [--milk-liters 3.0] [--out DIR]`** — Scores and Pareto-ranks completed runs on ecological stability, Goldilocks novelty, desirable OpenPOM aroma, and low defect penalty, outputting `ranked_candidates.parquet`, `shortlist_summary.json`, and hardware-agnostic wet-lab pilot batch cards under `batch_cards/`.
 
 ---
 
@@ -113,11 +115,13 @@ alphacheese/
 │   ├── caves.curdl              # Standard cave environments & safety guard presets
 │   └── classics.curdl           # 5 canonical cheeses (Gouda/Cheddar, Swiss, Blue, Camembert, Munster)
 ├── examples/
+│   ├── cross_kingdom_discovery.curdl  # 24-candidate 6-family discovery sweep (3 L pilot shapes)
 │   ├── washed_alpine_sweep.curdl
 │   ├── dry_salted_cheddar_pulse.curdl
 │   └── quebec_poutine_curds.curdl
 ├── registry/
 │   ├── gras_allowlist.toml      # Pinned upstream URLs, commit SHAs, SHA-256 hashes, safety tiers
+│   ├── commercial_cultures.toml # Purchasable retail starter SKUs & 3 L dosing for all 14 strains
 │   ├── milk_base_media.toml     # 83-compound milk_plus base medium
 │   ├── strain_kinetics.toml     # Cardinal physiology, uptake & Layer B aroma kinetics
 │   ├── solutes.toml             # Macro-solute diffusivities, pKa, and surface boundary constants
@@ -128,9 +132,10 @@ alphacheese/
     ├── alphacheese_py/
     │   ├── curdl/               # Hand-written S-expression compiler, unit checker, manifest lock, CLI
     │   ├── ingest/              # SHA-256 downloader, registry builders, SBML -> Parquet compiler
-    │   ├── sim/                 # 1D stretched-grid dFBA, pH buffer, Layer B aroma, partitioning
-    │   └── aroma/               # OpenPOM catalogue lookup & landmark calibration scorer
-    └── tests/                   # 91 automated unit, shape, compiler, offline-ingest, and end-to-end tests
+    │   ├── sim/                 # 1D multi-shape dFBA, pH buffer, Layer B aroma, partitioning
+    │   ├── aroma/               # OpenPOM catalogue lookup & landmark calibration scorer
+    │   └── rank/                # Pareto Goldilocks novelty ranker & 3 L pilot batch cards
+    └── tests/                   # 96 automated unit, shape, compiler, ranker, and end-to-end tests
 ```
 
 `data/raw/`, `data/compiled/`, `runs/`, and `*.npz` are gitignored to keep the repo small and avoid redistributing large third-party SBML archives; `uv run alphacheese ingest` reproduces `data/` deterministically via SHA-256 verification.
@@ -139,7 +144,7 @@ alphacheese/
 
 ## Verified Benchmarks & Validation Gates
 
-Measured on a 16-core Apple Silicon Mac (`uv run pytest` — **91/91 passing**, `uv run ruff check .` — **0 errors**):
+Measured on a 16-core Apple Silicon Mac (`uv run pytest` — **96/96 passing**, `uv run ruff check .` — **0 errors**):
 
 - **24h Acidification & Conservation:** *L. lactis* drops core pH from `6.65 → 5.15`, exact homolactic carbon stoichiometry (`ΔLac/ΔLcts = 3.80 ≤ 4.00`), zero negative concentrations, `0` infeasible LPs.
 - **Two-Stage Rind Succession:** *L. lactis* acidifies paste and suppresses *B. linens* through day 5, until surface *D. hansenii* depletes lactate and raises surface pH `> 6.0`, unlocking a `343×` *B. linens* bloom (verified with a yeast-free negative control).
