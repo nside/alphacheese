@@ -34,6 +34,42 @@ DEFAULT_BUFFER = CaseinBufferParams()
 K_MATRIX_AW: float = 0.016
 
 
+def scaled_buffer_params(
+    scale: float,
+    base: CaseinBufferParams = DEFAULT_BUFFER,
+) -> CaseinBufferParams:
+    """Scale 3-site casein/CCP buffer capacity while keeping fresh-curd initial pH invariant."""
+    s = float(scale)
+    if s <= 0.0:
+        raise ValueError(f"buffer_capacity_scale must be > 0, got {scale}")
+    if abs(s - 1.0) <= 1e-12:
+        return base
+    # Anchor fresh milk/curd charge balance at reference pH (~6.655)
+    ph_ref = solve_ph_scalar(
+        lactate_mM=1.5,
+        nh4_mM=1.5,
+        acetate_mM=0.2,
+        propionate_mM=0.0,
+        citrate_mM=9.0,
+        temp_c=20.0,
+        buf=base,
+    )
+    q_buf_ref = (
+        -base.c_buf1_mM / (1.0 + 10.0 ** (base.pka_buf1 - ph_ref))
+        - base.c_buf2_mM / (1.0 + 10.0 ** (base.pka_buf2 - ph_ref))
+        - base.c_buf3_mM / (1.0 + 10.0 ** (base.pka_buf3 - ph_ref))
+    )
+    return CaseinBufferParams(
+        c_buf1_mM=base.c_buf1_mM * s,
+        pka_buf1=base.pka_buf1,
+        c_buf2_mM=base.c_buf2_mM * s,
+        pka_buf2=base.pka_buf2,
+        c_buf3_mM=base.c_buf3_mM * s,
+        pka_buf3=base.pka_buf3,
+        q_fixed_mM=base.q_fixed_mM + (1.0 - s) * q_buf_ref,
+    )
+
+
 def solve_ph_scalar(
     lactate_mM: float,
     nh4_mM: float,

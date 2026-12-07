@@ -70,6 +70,7 @@ class RecipeSpec:
     guards: GuardSpec = field(default_factory=GuardSpec)
     init_nacl_mM: float = 20.0
     kinetics_overrides: dict[str, StrainKinetics] | None = None
+    buffer_capacity_scale: float = 1.0
 
 
 def _eval_scalar_curve(curve: dict, tau_h: float, stage_duration_h: float) -> float:

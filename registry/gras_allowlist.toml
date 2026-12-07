@@ -313,3 +313,18 @@ sha256 = "516d4ee04607715b42ad9285d277936dab8f3ecdc0b0c71572da9357855c3091"
 url = "https://raw.githubusercontent.com/Chrats-Melkonian/mi_cheese/015bbe51df1ed676a890e324dfed1717a90d5f53/data/T1/Biochemical/Cheese%20Tier%201%20biochemical%20rawdata_v3_14022020.csv"
 filename = "ref/mi_cheese_t1.csv"
 sha256 = "6f2054995d33733c90ebb033b5b6c0e102e5a8b03a983d6b6d3db351f5fab81c"
+
+[ref_assets.tango_community]
+url = "https://forge.inrae.fr/tango/tango_models/-/raw/bc0bd9895942ed6d82faa9553c1f0a32f60cbbef/data/community_data_tango.tsv"
+filename = "ref/tango_community_data.tsv"
+sha256 = "98ca79cef64e85d36ab2adc00e9ab33eb18b3cb1185caf483956e7b063be1b74"
+
+[ref_assets.tango_growth_exp]
+url = "https://forge.inrae.fr/tango/tango_models/-/raw/bc0bd9895942ed6d82faa9553c1f0a32f60cbbef/data/data_GrowthExp.csv"
+filename = "ref/tango_growth_exp.csv"
+sha256 = "7e586a9a64cd0360bbaca8cde1d1b2669f48c465a07db57bfa73d80cdec1228d"
+
+[ref_assets.tango_metabolites_freud]
+url = "https://forge.inrae.fr/tango/tango_models/-/raw/bc0bd9895942ed6d82faa9553c1f0a32f60cbbef/data/data_metabolites_freud.tsv"
+filename = "ref/tango_metabolites_freud.tsv"
+sha256 = "03294ad92119c19c99be8936004596b16b9a7b6fc20f20fce3fd1eb0dcf66418"

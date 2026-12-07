@@ -49,10 +49,10 @@ Hardened the simulator, safety guards, olfactory scaling, and ranker against adv
 
 Bootstrap real-world physics priors, uncertainty bars, and human culinary preferences from **existing cheeses first** — before paying for or aging a single pilot batch — then close the active experimental design loop:
 
-### M4a — Open-Dataset System ID (`$0`, Software-Only)
-- [ ] Define canonical `curdl observe` schema (`observations/*.json` keyed by `run_sha256` or commercial cheese ID) with forward-compatible slots for pH, moisture, S/M, weight loss, cave telemetry, SPME-GC-MS, 16S/ITS, texture/rheology, bitterness/taste, make-day vat logs, blind pairwise rankings (`A > B`), and structured causal critiques
-- [ ] Ingest existing longitudinal datasets (`data/raw/ref/mi_cheese_t1.csv` 2wk–12mo Cheddar knockouts + INRAE TANGO rind-succession curves + published quantitative SIDA/OAV tables) into `curdl observe`
-- [ ] Build `curdl calibrate` (Bayesian system ID / Ensemble Kalman Inversion + sim-to-real residual GP) producing versioned `posterior.json` ensembles so every simulation reports honest uncertainty intervals instead of single hand-tuned point estimates
+### M4a — Open-Dataset System ID (`$0`, Software-Only — Complete)
+- [x] Define canonical `curdl observe` schema (`py/alphacheese_py/observe/`, `observations/*.json` + `observations_index.parquet`) with instrument provenance (`instrument_id`, `method`, `cal_verified_utc`, `replicates`, `instrument_sigma`) and forward-compatible slots for pH, $a_w$, moisture, S/M, SPME-GC-MS, 16S/ITS, texture/rheology, bitterness/taste, make-day vat logs, blind pairwise rankings (`A > B`), and structured causal critiques
+- [x] Pin & ingest existing longitudinal datasets (`data/raw/ref/mi_cheese_t1.csv` 2wk–12mo Cheddar knockouts + pinned INRAE TANGO monoculture & 49-day Swiss community tables + `cheese_landmarks.json` SIDA anchors = 14 canonical records, 459 measurements) via `curdl observe bootstrap`
+- [x] Build `curdl calibrate` (`py/alphacheese_py/calibrate/`: parallel ES-MDA Bayesian System ID + heteroscedastic Matérn-5/2 sim-to-real residual GP) producing versioned `posterior.json` + `calibration_report.md` (reducing standardized RMS z-score `3.012 -> 2.005` across 123 longitudinal targets) and wire `curdl run --posterior` for Bayesian credible intervals & posterior safety probability $P_\theta(\text{safe})$
 
 ### M4b — Commercial PDO Cheese-Shop Calibration Atlas (`~$200`, 1 Afternoon)
 - [ ] Add `curdl atlas` starter workflow: curated 15–20 benchmark PDO cheese checklist (Alpine, washed-rind, bloomy, blue, aged hard, fresh), bench measurement worksheet (rind + core spear pH, oven dry-down moisture %, salt/S/M %, simple texture notes), and blind pairwise + structured critique tasting logger

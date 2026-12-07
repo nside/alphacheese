@@ -33,6 +33,7 @@ class CompiledGEM:
     is_exchange: np.ndarray
     exchange_roles_aa: np.ndarray  # mask of background AA exchanges scaled by environmental gamma
     voc_exchanges: dict[str, int] = field(default_factory=dict)
+    extra_lactate_exchanges: tuple[int, ...] = ()
 
 
 def load_compiled_gem(strain_id: str, base_dir: Path | None = None) -> CompiledGEM:
@@ -56,6 +57,7 @@ def load_compiled_gem(strain_id: str, base_dir: Path | None = None) -> CompiledG
     rxn_ids = rxn_tbl["id"].to_pylist()
     is_ex = rxn_tbl["is_exchange"].to_numpy(zero_copy_only=False).astype(bool)
     bigg_ids = rxn_tbl["bigg_id"].to_pylist()
+    mnxm_ids = rxn_tbl["mnxm_id"].to_pylist()
 
     aa_mask = np.array(
         [
@@ -63,6 +65,16 @@ def load_compiled_gem(strain_id: str, base_dir: Path | None = None) -> CompiledG
             for i in range(n_rxns)
         ],
         dtype=bool,
+    )
+
+    dyn_ex = {k: int(v) for k, v in meta["dynamic_exchanges"].items()}
+    primary_lac = dyn_ex.get("lactate")
+    extra_lac = tuple(
+        i
+        for i in range(n_rxns)
+        if bool(is_ex[i])
+        and i != primary_lac
+        and (mnxm_ids[i] == "MNXM285" or rxn_ids[i] in ("EX_lac__D_e", "EX_lac_D_e"))
     )
 
     return CompiledGEM(
@@ -78,10 +90,11 @@ def load_compiled_gem(strain_id: str, base_dir: Path | None = None) -> CompiledG
         biomass_idx=int(meta["biomass_idx"]),
         atpm_idx=int(meta["atpm_idx"]) if meta["atpm_idx"] is not None else None,
         atpm_lb=float(meta["atpm_lb"]),
-        dynamic_exchanges={k: int(v) for k, v in meta["dynamic_exchanges"].items()},
+        dynamic_exchanges=dyn_ex,
         is_exchange=is_ex,
         exchange_roles_aa=aa_mask,
         voc_exchanges={k: int(v) for k, v in meta.get("voc_exchanges", {}).items()},
+        extra_lactate_exchanges=extra_lac,
     )
 
 
@@ -376,6 +389,13 @@ class PersistentHighsSolver:
             nc = int(self._neg_col[idx])
             v = float(col_val[idx]) - (float(col_val[nc]) if nc >= 0 else 0.0)
             fluxes[k] = v
+        # Include D-lactate (EX_lac__D_e / MNXM285) secretion into total cheese DL-lactate
+        if self.gem.extra_lactate_exchanges:
+            extra_v = 0.0
+            for idx in self.gem.extra_lactate_exchanges:
+                nc = int(self._neg_col[idx])
+                extra_v += float(col_val[idx]) - (float(col_val[nc]) if nc >= 0 else 0.0)
+            fluxes["lactate"] = fluxes.get("lactate", 0.0) + extra_v
 
         voc_fluxes: dict[str, float] = {}
         for k, idx in self.gem.voc_exchanges.items():

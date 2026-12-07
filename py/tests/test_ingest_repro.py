@@ -29,6 +29,9 @@ EXPECTED_REF_ASSETS = {
     "hvard24_s2",
     "mi_cheese_milk",
     "mi_cheese_t1",
+    "tango_community",
+    "tango_growth_exp",
+    "tango_metabolites_freud",
 }
 
 EXPECTED_SCIENTIFIC_TABLES = {

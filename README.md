@@ -44,11 +44,16 @@ uv run curdl check ../stdlib/classics.curdl
 uv run curdl run ../stdlib/classics.curdl --recipe swiss-emmental
 uv run curdl run ../examples/quebec_poutine_curds.curdl --recipe quebec-poutine-curds
 
-# 5. Run the 24-recipe cross-kingdom discovery sweep in parallel and generate 3 L pilot batch cards
+# 5. Bootstrap open experimental observations (mi_cheese + INRAE TANGO + SIDA) & fit Bayesian posterior
+uv run curdl observe bootstrap --out ../runs/observations_open
+uv run curdl calibrate --observations ../runs/observations_open --workers 12 --out ../runs/calibration_m4a
+uv run curdl run ../stdlib/classics.curdl --recipe gouda-cheddar --posterior ../runs/calibration_m4a/posterior.json --samples 8 --workers 8
+
+# 6. Run the 24-recipe cross-kingdom discovery sweep in parallel and generate 3 L pilot batch cards
 uv run curdl sweep ../examples/cross_kingdom_discovery.curdl --all-sweeps --allow-culled --workers 12 --out ../runs/discovery_v0
 uv run curdl rank ../runs/discovery_v0 --top 10 --milk-liters 3.0 --out ../runs/discovery_v0_ranked
 
-# 6. Run the full test suite, Spike 0 validation gates, and linter
+# 7. Run the full test suite, Spike 0 validation gates, and linter
 uv run pytest
 uv run alphacheese validate
 uv run ruff check .
@@ -95,9 +100,11 @@ uv run ruff check .
 
 - **`curdl check <file.curdl>`** — Lexes, parses, checks physical dimensions, enforces trusted `stdlib/cultures.curdl` allowlist membership, validates mandatory safety guards, and reports exact `file:line:col` diagnostics.
 - **`curdl lock <file.curdl> [--recipe NAME | --sweep NAME] --out <path>`** — Emits canonical, key-sorted SI JSON manifests (`manifest.json` / `sweep_manifest.json`) pinned with deterministic `run_sha256` digests.
-- **`curdl run <file.curdl|manifest.json> [--recipe NAME] [--out DIR]`** — Runs the 1D spatial simulator and writes `manifest.json`, `trajectory.npz`, `slices_final.parquet`, `voc_profile.parquet`, and `guards.json`.
+- **`curdl run <file.curdl|manifest.json> [--recipe NAME] [--posterior posterior.json] [--out DIR]`** — Runs the 1D spatial simulator (optionally propagating a calibrated Bayesian posterior for credible intervals & $P_\theta(\text{safe})$) and writes `manifest.json`, `trajectory.npz`, `slices_final.parquet`, `voc_profile.parquet`, and `guards.json`.
 - **`curdl sweep <file.curdl> [--sweep NAME | --all-sweeps] [--workers N] [--allow-culled] [--out DIR]`** — Expands and executes Cartesian sweeps in parallel across `N` workers, writing per-point outputs plus `sweep_summary.json` and `sweep_summary.parquet`.
 - **`curdl rank <run_dirs...> [--top K] [--milk-liters 3.0] [--out DIR]`** — Scores and Pareto-ranks completed runs on ecological stability, Goldilocks novelty, desirable OpenPOM aroma, and low defect penalty, outputting `ranked_candidates.parquet`, `shortlist_summary.json`, and hardware-agnostic wet-lab pilot batch cards under `batch_cards/`.
+- **`curdl observe <bootstrap|add|list>`** — Bootstraps open longitudinal datasets (`mi_cheese`, INRAE TANGO, SIDA landmarks) or registers instrument-traceable wet-lab / PDO Atlas JSON records into a canonical observation store + `observations_index.parquet`.
+- **`curdl calibrate --observations DIR [--ensemble 24] [--steps 4] [--workers N] [--out DIR]`** — Runs parallel ES-MDA Bayesian System ID + heteroscedastic Matérn-5/2 sim-to-real residual GP, emitting `posterior.json` and `calibration_report.md`.
 
 ---
 
@@ -152,8 +159,10 @@ alphacheese/
     │   ├── ingest/              # SHA-256 downloader, registry builders, SBML -> Parquet compiler
     │   ├── sim/                 # 1D multi-shape dFBA, pH buffer, Layer B aroma, partitioning
     │   ├── aroma/               # OpenPOM catalogue lookup & landmark calibration scorer
-    │   └── rank/                # Pareto Goldilocks novelty ranker & 3 L pilot batch cards
-    └── tests/                   # 107 automated unit, shape, compiler, ranker, wireheading, and e2e tests
+    │   ├── rank/                # Pareto Goldilocks novelty ranker & 3 L pilot batch cards
+    │   ├── observe/             # Instrument-traceable observation schema, store & open-data importers
+    │   └── calibrate/           # ES-MDA Bayesian System ID, residual GP & uncertainty propagation
+    └── tests/                   # 115 automated unit, shape, compiler, ranker, wireheading, M4a & e2e tests
 ```
 
 `data/raw/`, `data/compiled/`, `runs/`, and `*.npz` are gitignored to keep the repo small and avoid redistributing large third-party SBML archives; `uv run alphacheese ingest` reproduces `data/` deterministically via SHA-256 verification.
@@ -162,7 +171,7 @@ alphacheese/
 
 ## Verified Benchmarks & Validation Gates
 
-Measured on a 16-core Apple Silicon Mac (`uv run pytest` — **107/107 passing**, `uv run ruff check .` — **0 errors**):
+Measured on a 16-core Apple Silicon Mac (`uv run pytest` — **115/115 passing**, `uv run ruff check .` — **0 errors**):
 
 - **24h Acidification & Conservation:** *L. lactis* drops core pH from `6.66 → 5.13` (`<= 5.30` across all shells), exact homolactic carbon stoichiometry (`ΔLac/ΔLcts <= 4.00`), `< 1e-12` conserved-mole NaCl drying mass balance, zero negative concentrations, `0` infeasible LPs.
 - **Two-Stage Rind Succession:** *L. lactis* acidifies paste (`347 mM` surface lactate) and suppresses *B. linens* through day 5, until surface *D. hansenii* depletes lactate (`-> 31 mM`) and raises surface pH to `7.29`, unlocking a `325×` *B. linens* bloom (verified with a yeast-free negative control).

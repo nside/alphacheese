@@ -43,8 +43,10 @@ from alphacheese_py.sim.partitioning import (
     load_odorant_specs,
 )
 from alphacheese_py.sim.ph_buffer import (
+    CaseinBufferParams,
     aw_from_moisture_and_nacl,
     equilibrium_surface_moisture,
+    scaled_buffer_params,
     solve_ph_profile,
 )
 from alphacheese_py.sim.recipes import (
@@ -183,6 +185,7 @@ class SimulationOutput:
     final_core_ph: float
     guards: dict
     stats: dict
+    faa_pool: np.ndarray | None = None  # shape (Nt, Nz)
 
 
 def run_simulation(
@@ -190,6 +193,7 @@ def run_simulation(
     warm_start: bool = True,
     max_steps: int = 20000,
     cold_presolve: str = "on",
+    buffer_params: CaseinBufferParams | None = None,
 ) -> SimulationOutput:
     """Execute full 1D spatial dFBA + Layer B aroma simulation for `recipe`."""
     t_wall_start = time.perf_counter()
@@ -316,6 +320,11 @@ def run_simulation(
     solutes[:, SOLUTE_INDEX["citrate"]] = recipe.init_citrate_mM
     solutes[:, SOLUTE_INDEX["nacl"]] = recipe.init_nacl_mM
 
+    buf_params = (
+        buffer_params
+        if buffer_params is not None
+        else scaled_buffer_params(recipe.buffer_capacity_scale)
+    )
     moisture = np.full(nz, recipe.init_moisture, dtype=np.float64)
     first_temp, _, _ = eval_stage_conditions(recipe.stages[0], 0.0)
     ph = solve_ph_profile(
@@ -325,6 +334,7 @@ def run_simulation(
         propionate_mM=solutes[:, SOLUTE_INDEX["propionate"]],
         citrate_mM=solutes[:, SOLUTE_INDEX["citrate"]],
         temp_c=first_temp,
+        buf=buf_params,
     )
     aw = aw_from_moisture_and_nacl(moisture, solutes[:, SOLUTE_INDEX["nacl"]])
     layer_b = init_layer_b_state(
@@ -344,6 +354,7 @@ def run_simulation(
     rec_ph: list[np.ndarray] = [ph.copy()]
     rec_aw: list[np.ndarray] = [aw.copy()]
     rec_moist: list[np.ndarray] = [moisture.copy()]
+    rec_faa: list[np.ndarray] = [layer_b.faa_pool.copy()]
     rec_nh3: list[float] = [
         compute_nh3_headspace_ppmv(
             float(solutes[0, SOLUTE_INDEX["nh4"]]),
@@ -719,6 +730,7 @@ def run_simulation(
                 propionate_mM=solutes[:, SOLUTE_INDEX["propionate"]],
                 citrate_mM=solutes[:, SOLUTE_INDEX["citrate"]],
                 temp_c=temp_c,
+                buf=buf_params,
             )
             aw = aw_from_moisture_and_nacl(moisture, solutes[:, SOLUTE_INDEX["nacl"]])
 
@@ -834,6 +846,7 @@ def run_simulation(
             rec_ph.append(ph.copy())
             rec_aw.append(aw.copy())
             rec_moist.append(moisture.copy())
+            rec_faa.append(layer_b.faa_pool.copy())
             rec_nh3.append(nh3_ppm)
 
             # 4g. Adaptive dt controller (tight on rapid pH/growth changes, expands smoothly)
@@ -864,6 +877,7 @@ def run_simulation(
     ph_arr = np.asarray(rec_ph, dtype=np.float64)
     aw_arr = np.asarray(rec_aw, dtype=np.float64)
     moist_arr = np.asarray(rec_moist, dtype=np.float64)
+    faa_arr = np.asarray(rec_faa, dtype=np.float64)
     nh3_arr = np.asarray(rec_nh3, dtype=np.float64)
 
     max_nh3_ppmv = float(np.max(nh3_arr))
@@ -978,6 +992,7 @@ def run_simulation(
         final_core_ph=float(ph_arr[-1, -1]),
         guards=guards,
         stats=stats,
+        faa_pool=faa_arr,
     )
 
 

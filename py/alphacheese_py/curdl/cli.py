@@ -1,4 +1,4 @@
-"""Unified CLI for `curdl` (`check`, `lock`, `run`, `sweep`)."""
+"""Unified CLI for `curdl` (`check`, `lock`, `run`, `sweep`, `rank`, `observe`, `calibrate`)."""
 
 from __future__ import annotations
 
@@ -13,6 +13,11 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from alphacheese_py.aroma.scorer import CheeseAromaScorer
+from alphacheese_py.calibrate.esmda import run_esmda_calibration
+from alphacheese_py.calibrate.posterior import (
+    CalibrationPosterior,
+    predict_with_uncertainty,
+)
 from alphacheese_py.curdl.errors import CurdlError
 from alphacheese_py.curdl.evaluator import ModuleResult, RecipeDef, SweepDef, evaluate_file
 from alphacheese_py.curdl.manifest import (
@@ -22,6 +27,8 @@ from alphacheese_py.curdl.manifest import (
     write_json_canonical,
 )
 from alphacheese_py.curdl.security import validate_recipe_security
+from alphacheese_py.observe.importers import bootstrap_open_observations
+from alphacheese_py.observe.store import load_observation_store, register_observation_file
 from alphacheese_py.paths import repo_root
 from alphacheese_py.rank.pipeline import rank_run_directories
 from alphacheese_py.sim.engine import run_simulation_from_manifest
@@ -273,6 +280,39 @@ def cmd_run(args: argparse.Namespace) -> int:
             f"({aroma.nearest_family}, cos={aroma.nearest_similarity:.4f})"
         )
         print(f"Artifacts:   {out_dir}")
+
+        if args.posterior is not None:
+            post = CalibrationPosterior.load(Path(args.posterior))
+            pred = predict_with_uncertainty(
+                manifest,
+                post,
+                n_samples=int(args.samples),
+                workers=max(1, int(args.workers)),
+                score_aroma=True,
+            )
+            pred_path = out_dir / "posterior_prediction.json"
+            write_json_canonical(pred_path, pred.to_dict())
+            ph24 = pred.metrics["ph_at_24h_max"]
+            ph_end = pred.metrics["final_bulk_ph"]
+            sm_end = pred.metrics["final_bulk_sm_pct"]
+            nh3_max = pred.metrics["max_nh3_ppmv"]
+            print(
+                f"Posterior:   {post.posterior_id} (n={pred.n_samples}) | "
+                f"P(safe)={pred.p_safe:.3f} (95% Wilson LB={pred.p_safe_wilson_lower_95:.3f})"
+            )
+            print(
+                f"  24h pH:    {ph24.mean:.2f} +/- {ph24.std:.2f} "
+                f"[p05={ph24.p05:.2f}, p95={ph24.p95:.2f}] "
+                f"(GP adj={ph24.adjusted_mean:.2f} +/- {ph24.total_std:.2f})"
+            )
+            print(
+                f"  End pH:    {ph_end.mean:.2f} +/- {ph_end.std:.2f} "
+                f"[p05={ph_end.p05:.2f}, p95={ph_end.p95:.2f}] | "
+                f"S/M={sm_end.mean:.2f}% +/- {sm_end.std:.2f}% | "
+                f"max NH3={nh3_max.mean:.2f} [p95={nh3_max.p95:.2f}] ppm_v"
+            )
+            print(f"  Summary:   {pred_path}")
+
         return 0 if sim.guards["all_passed"] else 1
     except (CurdlError, OSError, ValueError, KeyError) as exc:
         msg = exc.format() if isinstance(exc, CurdlError) else f"error: {exc}"
@@ -456,6 +496,124 @@ def cmd_rank(args: argparse.Namespace) -> int:
         return 1
 
 
+def cmd_observe(args: argparse.Namespace) -> int:
+    try:
+        action = args.observe_cmd
+        if action == "bootstrap":
+            out_dir = (
+                Path(args.out)
+                if args.out is not None
+                else (repo_root() / "runs" / "observations_open")
+            )
+            recs = bootstrap_open_observations(
+                out_dir,
+                ensure_downloads=not args.no_download,
+            )
+            total_meas = sum(len(r.measurements) for r in recs)
+            print(
+                f"Bootstrapped {len(recs)} open observation records "
+                f"({total_meas} measurements) -> {out_dir}"
+            )
+            for r in recs:
+                print(
+                    f"  {r.observation_id:28s} | {r.dataset_name:21s} | "
+                    f"meas={len(r.measurements):3d} | family={r.protocol.cheese_family or '-'}"
+                )
+            print(f"Index:       {out_dir / 'observations_index.parquet'}")
+            return 0
+
+        if action == "add":
+            store_dir = (
+                Path(args.store)
+                if args.store is not None
+                else (repo_root() / "runs" / "observations_open")
+            )
+            rec, saved_path = register_observation_file(Path(args.file), store_dir)
+            print(
+                f"Registered '{rec.observation_id}' ({rec.source_type}, "
+                f"{len(rec.measurements)} measurements, {len(rec.sensory)} sensory) -> {saved_path}"
+            )
+            return 0
+
+        if action == "list":
+            store_dir = (
+                Path(args.store)
+                if args.store is not None
+                else (repo_root() / "runs" / "observations_open")
+            )
+            recs = load_observation_store(store_dir)
+            print(f"Observation store: {store_dir} ({len(recs)} records)")
+            print(
+                f"{'Observation ID':30s} {'Source':14s} {'Dataset':22s} "
+                f"{'Meas':>5s} {'Sens':>4s} {'Max(d)':>7s}  {'Family'}"
+            )
+            for r in recs:
+                max_d = max((m.time_h for m in r.measurements), default=0.0) / 24.0
+                print(
+                    f"{r.observation_id:30s} {r.source_type:14s} {r.dataset_name:22s} "
+                    f"{len(r.measurements):5d} {len(r.sensory):4d} {max_d:7.1f}  "
+                    f"{r.protocol.cheese_family or '-'}"
+                )
+            return 0
+
+        print(f"error: Unknown observe action: {action}", file=sys.stderr)
+        return 1
+    except (CurdlError, OSError, ValueError, KeyError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+
+def cmd_calibrate(args: argparse.Namespace) -> int:
+    try:
+        obs_dir = (
+            Path(args.observations)
+            if args.observations is not None
+            else (repo_root() / "runs" / "observations_open")
+        )
+        out_dir = (
+            Path(args.out)
+            if args.out is not None
+            else (repo_root() / "runs" / "calibration_m4a")
+        )
+        recs = load_observation_store(obs_dir)
+        posterior, written = run_esmda_calibration(
+            recs,
+            out_dir=out_dir,
+            n_ensemble=int(args.ensemble),
+            n_steps=int(args.steps),
+            workers=max(1, int(args.workers)),
+            seed=int(args.seed),
+        )
+        pr = posterior.fit_diagnostics["prior_predictive"]
+        po = posterior.fit_diagnostics["posterior_predictive"]
+        print(
+            f"Calibrated '{posterior.posterior_id}' on {len(posterior.observation_ids)} "
+            f"observations ({posterior.n_targets} targets) in "
+            f"{posterior.fit_diagnostics['wall_time_s']:.2f} s"
+        )
+        print(
+            f"  RMS z-score:  {pr['rms_z']:.3f} -> {po['rms_z']:.3f} "
+            f"(Mean |z|: {pr['mean_abs_z']:.3f} -> {po['mean_abs_z']:.3f})"
+        )
+        print(
+            f"  90% Coverage: {pr['predictive_90pct_coverage']*100:.1f}% -> "
+            f"{po['predictive_90pct_coverage']*100:.1f}%"
+        )
+        print("  Parameter posteriors (default -> mean [p05, p95]):")
+        for sp in posterior.param_specs:
+            ps = posterior.param_summaries[sp.name]
+            print(
+                f"    {sp.name:24s} {sp.default:8.4g} -> {ps['post_mean']:8.4g} "
+                f"[{ps['post_p05']:.4g}, {ps['post_p95']:.4g}] {sp.unit}"
+            )
+        print(f"Posterior:   {written['posterior_json']}")
+        print(f"Report:      {written['calibration_report_md']}")
+        return 0
+    except (CurdlError, OSError, ValueError, KeyError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="curdl", description="AlphaCheese curdl compiler & CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -479,6 +637,24 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--recipe", type=str, default=None)
     p_run.add_argument("--out", type=str, default=None)
     p_run.add_argument("--cold-start", action="store_true")
+    p_run.add_argument(
+        "--posterior",
+        type=str,
+        default=None,
+        help="Optional posterior.json path for Bayesian uncertainty propagation",
+    )
+    p_run.add_argument(
+        "--samples",
+        type=int,
+        default=12,
+        help="Number of posterior ensemble draws when --posterior is set (default: 12)",
+    )
+    p_run.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="Parallel worker processes when --posterior is set (default: 1)",
+    )
     p_run.set_defaults(func=cmd_run)
 
     p_swp = sub.add_parser("sweep", help="Expand and run a Cartesian sweep in a .curdl file")
@@ -518,6 +694,55 @@ def main(argv: list[str] | None = None) -> int:
         help="Pilot batch milk volume [L] for batch card scaling (default: 3.0 L)",
     )
     p_rnk.set_defaults(func=cmd_rank)
+
+    p_obs = sub.add_parser(
+        "observe",
+        help="Manage structured real-world and open-dataset cheese observations",
+    )
+    obs_sub = p_obs.add_subparsers(dest="observe_cmd", required=True)
+    p_obs_boot = obs_sub.add_parser(
+        "bootstrap",
+        help="Import mi_cheese, INRAE TANGO, and SIDA landmark open datasets",
+    )
+    p_obs_boot.add_argument("--out", type=str, default=None)
+    p_obs_boot.add_argument(
+        "--no-download",
+        action="store_true",
+        help="Skip fetching missing ref assets from upstream/mirror",
+    )
+    p_obs_boot.set_defaults(func=cmd_observe)
+
+    p_obs_add = obs_sub.add_parser(
+        "add",
+        help="Validate and register a canonical observation JSON file into the store",
+    )
+    p_obs_add.add_argument("file", type=str)
+    p_obs_add.add_argument("--store", type=str, default=None)
+    p_obs_add.set_defaults(func=cmd_observe)
+
+    p_obs_list = obs_sub.add_parser(
+        "list",
+        help="List all observation records in a store",
+    )
+    p_obs_list.add_argument("--store", type=str, default=None)
+    p_obs_list.set_defaults(func=cmd_observe)
+
+    p_cal = sub.add_parser(
+        "calibrate",
+        help="Run ES-MDA Bayesian System ID + residual GP against an observation store",
+    )
+    p_cal.add_argument(
+        "--observations",
+        type=str,
+        default=None,
+        help="Path to observation store directory (default: runs/observations_open)",
+    )
+    p_cal.add_argument("--out", type=str, default=None)
+    p_cal.add_argument("--ensemble", type=int, default=24, help="ES-MDA ensemble size J")
+    p_cal.add_argument("--steps", type=int, default=4, help="ES-MDA assimilation steps")
+    p_cal.add_argument("--workers", type=int, default=8, help="Parallel worker processes")
+    p_cal.add_argument("--seed", type=int, default=42, help="Deterministic RNG seed")
+    p_cal.set_defaults(func=cmd_calibrate)
 
     args = parser.parse_args(argv)
     return int(args.func(args))
